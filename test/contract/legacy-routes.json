@@ -1,0 +1,1933 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/accounts",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createAccount",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/accounts",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getAccounts",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/accounts/:accountId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteAccount",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/accounts/journal-entries/:accountId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getAccountJournalEntries",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/accounts/balance/:accountId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getAccountBalance",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/journal-entries",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createJournalEntry",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/journal-entries",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getJournalEntries",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/journal-entries/:journalEntryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getJournalEntry",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/journal-entries/:journalEntryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateJournalEntry",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/journal-entries/:journalEntryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteJournalEntry",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/journal-entries/post/:journalEntryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "postJournalEntry",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/journals",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createJournal",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/journals",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getJournals",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/journals/:journalId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteJournal",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/journals/entries/:journalId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getJournalEntries",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payrolls",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getPayrolls",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/payrolls/:payrollId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updatePayroll",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payrolls/pay/:payrollId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "payPayroll",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payrolls/employee/:employeeId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getEmployeePayrollHistory",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/loans",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createLoan",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loans",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getLoans",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loans/:loanId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getLoan",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/loans/:loanId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateLoan",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/loans/:loanId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteLoan",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/loans/approve/:loanId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "approveLoan",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loans/summary/:loanId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getLoanSummary",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loan-installments",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInstallments",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loan-installments/overdue",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getOverdueInstallments",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/loan-installments/:installmentId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInstallment",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/loan-installments/:installmentId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteInstallment",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/loan-installments/pay/:installmentId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "payInstallment",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createTrip",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getTrips",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getTrip",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/trips/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateTrip",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/trips/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteTrip",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/trips/complete/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "completeTrip",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trip-invoices",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getTripInvoices",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trip-invoices/:saleOrderId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createTripInvoice",
+    "legacyModule": "accounting"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customers",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getCustomers",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/customers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "createCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/customers/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/customers/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/customers/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/customers/soft-delete/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "softDelete",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/customers/:customerId/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "addOrganization",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/customers/:customerId/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "removeOrganization",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/signUp",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "signUp",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logIn",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "logIn",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "refreshToken",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "logout",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/updatePassword",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "updateMyPassword",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/forgetPassword/sendResetCode",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "sendResetCode",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/forgetPassword/resendResetCode",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "resendResetCode",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/forgetPassword/verifyResetCode",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "verifyResetCode",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/forgetPassword/resetPassword",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "resetPassword",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/adminDashboard",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "getUsers",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/adminDashboard",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "createUser",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/adminDashboard/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "getSpecificUser",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/adminDashboard/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "updateUser",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/adminDashboard/deactivate/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deactivateUser",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/adminDashboard/activate/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "activateUser",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/userDashboard/getMyData",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getMyData",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/userDashboard/updateMyData",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "updateMyData",
+    "legacyModule": "identity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/inventories",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createInventory",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/inventories",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInventories",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/inventories/:inventoryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInventory",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/inventories/:inventoryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateInventory",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/inventories/:inventoryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteInventory",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stocks/:inventoryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stocks/stocks/:inventoryId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInventoryStocks",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stocks/:inventoryId/stocks/:stockId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/stocks/:stockId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/stocks/:stockId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stocks/purchase-orders/stock-in/:purchaseOrderId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "stockIn",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stocks/sale-orders/stock-out/:saleOrderId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "stockOut",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/suppliers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createSupplier",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/suppliers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getSuppliers",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/suppliers/:supplierId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getSupplier",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/suppliers/:supplierId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateSupplier",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/suppliers/:supplierId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteSupplier",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/suppliers/soft-delete/:supplierId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "softDeleteSupplier",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/suppliers/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getOrganizationSuppliers",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/suppliers/:supplierId/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "addOrganization",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stock-transfers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createStockTransfer",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stock-transfers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getStockTransfers",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stock-transfers/document/:transferId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getTransferDocument",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/mobile-stocks",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createMobileStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/mobile-stocks",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getMobileStocks",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/mobile-stocks/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getMobileStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/mobile-stocks/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateMobileStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/mobile-stocks/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteMobileStock",
+    "legacyModule": "inv"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/organizations",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getOrganizations",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/organizations",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee",
+      "CEO"
+    ],
+    "legacyHandler": "createOrganization",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/organizations/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getOrganization",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/organizations/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee",
+      "CEO"
+    ],
+    "legacyHandler": "updateOrganization",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/organizations/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteOrganization",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attendances",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllAttendance",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attendances/today",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getDailyAttendance",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attendances/month",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getMonthlyAttendance",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/attendances/day/:day",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAttendanceByDay",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/attendances/check-in/:attendanceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "checkIn",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/attendances/check-out/:attendanceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "checkOut",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/attendances/:id",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "checkDateNotFuture",
+    "legacyModule": "organization",
+    "legacyBehavior": "no handler: legacy answers 404 (PATCH) or hangs (DELETE); not registered in NestJS",
+    "registered": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/attendances/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "allowedTo(\"admin\")",
+    "legacyModule": "organization",
+    "legacyBehavior": "no handler: legacy answers 404 (PATCH) or hangs (DELETE); not registered in NestJS",
+    "registered": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/employees",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "getEmployees",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/employees",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "createEmployee",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/employees/documents/:employeeId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "addEmployeeDocuments",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/employees/documents/:employeeId/:fileId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "deleteEmployeeDocument",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/employees/:employeeId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "getEmployee",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/employees/:employeeId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "updateEmployee",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/employees/:employeeId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "deleteEmployee",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/employees/activate/:employeeId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "activateEmployee",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/departments",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "getDepartments",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/departments",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "createDepartment",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/departments/:departmentId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "getDepartment",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/departments/:departmentId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "updateDepartment",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/departments/:departmentId",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "deleteDepartment",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/departments/stats/overview",
+    "auth": "required",
+    "roles": [
+      "CEO",
+      "admin"
+    ],
+    "legacyHandler": "getDepartmentStats",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/representatives",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createRepresentative",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/representatives",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getRepresentatives",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/representatives/stats",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getRepresentativeStats",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/representatives/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getRepresentative",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/representatives/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateRepresentative",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/representatives/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteRepresentative",
+    "legacyModule": "organization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/products",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getProducts",
+    "legacyModule": "product"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/products/:categoryId/products",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "allProductsForCategory",
+    "legacyModule": "product"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/products",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "createProduct",
+    "legacyModule": "product"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/products/:id",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "getProduct",
+    "legacyModule": "product"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/products/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "updateProduct",
+    "legacyModule": "product"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/products/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteProduct",
+    "legacyModule": "product"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/categories",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getCategories",
+    "legacyModule": "product"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/categories",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "createCategory",
+    "legacyModule": "product"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/categories/:id",
+    "auth": "public",
+    "roles": null,
+    "legacyHandler": "getCategory",
+    "legacyModule": "product"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/categories/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "updateCategory",
+    "legacyModule": "product"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/categories/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteCategory",
+    "legacyModule": "product"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-orders/status/draft",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllDraft",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-orders/status/approved",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllApproved",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-orders/status/delivered",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllDelivered",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-orders/approve/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "markAsApproved",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-orders/ship/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "markAsShipped",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-orders/deliver/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "markAsDelivered",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-orders/cancel/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "cancelPurchaseOrder",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-orders",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllPurchases",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/purchase-orders",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "createPurchaseOrder",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-orders/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getPurchase",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-orders/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updatePurchaseOrder",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/purchase-orders/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deletePurchaseOrder",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/purchase-invoices/:purchaseOrderId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createInvoice",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-invoices",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getInvoices",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-invoices/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getSpecificInvoice",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/purchase-invoices/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "updateInvoice",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/purchase-invoices/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "deleteInvoice",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/purchase-invoice-payments/pay/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createPayment",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-invoice-payments/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getPayments",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/purchase-invoice-payments/stats/:invoiceId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getPaymentStats",
+    "legacyModule": "purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-invoices",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllSaleOrderInvoices",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/sale-invoices/:saleOrderId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "createSaleOrderInvoice",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-invoices/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getSaleOrderInvoice",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-invoices/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateSaleOrderInvoice",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/sale-invoices/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteSaleOrderInvoice",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/sale-invoices/payments/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "recordPayment",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders/status/draft",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllDraftedSaleOrders",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders/status/approved",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllApprovedSaleOrders",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders/status/delivered",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllDeliveredSaleOrders",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-orders/approve/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updatedSaleOrderIntoApproved",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-orders/ship/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateToShipped",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-orders/deliver/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateToDelivered",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-orders/cancel/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "cancelSaleOrder",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getAllSaleOrders",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/sale-orders",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "createSaleOrder",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getSaleOrder",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/sale-orders/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateSaleOrder",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/sale-orders/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteSaleOrder",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders-in-trip",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getSaleOrdersInTrip",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/sale-orders-in-trip/:tripId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "createSaleOrderInTrip",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/sale-orders-in-trip/sale/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getSaleOrderInTrip",
+    "legacyModule": "sales"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stats",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getStats",
+    "legacyModule": "stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stats/history",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "CEO"
+    ],
+    "legacyHandler": "getStatsHistory",
+    "legacyModule": "stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/organizations/:organizationId/customers",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getCustomers",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/organizations/:organizationId/customers",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "createCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/organizations/:organizationId/customers/:id",
+    "auth": "required",
+    "roles": null,
+    "legacyHandler": "getCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/organizations/:organizationId/customers/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "updateCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/organizations/:organizationId/customers/:id",
+    "auth": "required",
+    "roles": [
+      "admin"
+    ],
+    "legacyHandler": "deleteCustomer",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/organizations/:organizationId/customers/soft-delete/:id",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "softDelete",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/organizations/:organizationId/customers/:customerId/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "addOrganization",
+    "legacyModule": "customer"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/organizations/:organizationId/customers/:customerId/organizations/:organizationId",
+    "auth": "required",
+    "roles": [
+      "admin",
+      "employee"
+    ],
+    "legacyHandler": "removeOrganization",
+    "legacyModule": "customer"
+  }
+]
