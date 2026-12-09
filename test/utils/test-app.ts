@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { PasswordHasher } from '@nestjs/authentication';
+import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import { DataSource } from 'typeorm';
@@ -7,6 +9,8 @@ import { DataSource } from 'typeorm';
 export interface TestApp {
   app: NestExpressApplication;
   dataSource: DataSource;
+  /** Every mail the app sent, instead of delivering it. */
+  mailbox: InMemoryMailTransport;
   close: () => Promise<void>;
 }
 
@@ -36,9 +40,16 @@ export async function createTestApp(): Promise<TestApp> {
 
   const { AppModule } = await import('../../src/app.module.js');
   const { configureApp } = await import('../../src/app.setup.js');
+  const mailbox = new InMemoryMailTransport();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider(MailTransport)
+    .useValue(mailbox)
+    // The production cost takes ~0.3 s and 128 MiB per hash.
+    .overrideProvider(PasswordHasher)
+    .useValue(new PasswordHasher({ logN: 10 }))
+    .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({
     bodyParser: false,
     logger: ['error', 'warn'],
@@ -49,6 +60,7 @@ export async function createTestApp(): Promise<TestApp> {
   return {
     app,
     dataSource: app.get(DataSource),
+    mailbox,
     close: async () => {
       await app.close();
       const cleanup = adminClient();

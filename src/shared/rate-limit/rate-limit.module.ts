@@ -35,7 +35,7 @@ function isStrict(context: ExecutionContext): boolean {
           {
             name: 'strict',
             ttl: 15 * 60 * 1000,
-            limit: 10,
+            limit: config.get('THROTTLE_STRICT_LIMIT', { infer: true }),
             skipIf: (context) => !isStrict(context),
           },
         ],

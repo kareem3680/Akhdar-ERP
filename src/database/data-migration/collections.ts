@@ -82,8 +82,8 @@ export const TABLE_SPECS: TableSpec[] = [
     table: 'users',
     collection: 'users',
     sequence: { column: 'job_id', name: 'users_job_id_seq' },
-    // Refresh tokens and reset codes are not carried over: both change format in the
-    // new auth flow, so users sign in again and request a new code if one was pending.
+    // Refresh tokens are not carried over: legacy stored a bcrypt hash that only covers
+    // the first 72 bytes of the token, the new flow a SHA-256 of all of it.
     rows: (doc) => [
       {
         ...base(doc),
@@ -92,6 +92,9 @@ export const TABLE_SPECS: TableSpec[] = [
         phone: toText(doc.phone),
         password_hash: toText(doc.password),
         changed_password_at: toDate(doc.changedPasswordAt),
+        password_reset_code: toText(doc.passwordResetCode),
+        password_reset_code_expires_at: toDate(doc.passwordResetCodeExpiresAt),
+        password_reset_code_verified: toBoolean(doc.passwordResetCodeVerified),
         last_reset_code_sent_at: toDate(doc.lastResetCodeSentAt),
         reset_code_requests: toArray(doc.resetCodeRequests)
           .map(toDate)

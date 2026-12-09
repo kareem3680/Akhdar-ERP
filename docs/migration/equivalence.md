@@ -93,7 +93,7 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 ### D12. Architecture reference (`init-str.yml`)
 
 - Followed in intent: `src/common`, `src/config`, `src/shared/{database,health,rate-limit,...}`, `src/modules/<domain>/<feature>` with DTOs, repository and entities next to the feature.
-- Deviations (NestJS docs and skills win): no `CommonModule`/`SharedModule` catch-alls (pure helpers live in plain files); no Passport strategies (`@nestjs/authentication`); no `cache`, `email` or `tenant` shared modules until a feature needs them; no empty placeholder files; no `companies` module or `add-company-id` script — the reference comes from another project (`auth-nest`), and the legacy ERP has no company/tenant concept (see `schema.md`, "Tenancy").
+- Deviations (NestJS docs and skills win): no `CommonModule`/`SharedModule` catch-alls (pure helpers live in plain files); no Passport strategies (`@nestjs/authentication`); no `cache` or `tenant` shared modules until a feature needs them (`src/shared/email` arrived with identity); no empty placeholder files; no `companies` module or `add-company-id` script — the reference comes from another project (`auth-nest`), and the legacy ERP has no company/tenant concept (see `schema.md`, "Tenancy").
 
 ### D13. Referential integrity on delete
 
@@ -101,4 +101,26 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 
 ### D14. Data carried over by the data migration
 
-- All business data, ids, timestamps and legacy password hashes are copied. Refresh tokens and pending reset codes are not, because their stored format changes. Users re-authenticate when their access token expires, and anyone mid-reset requests a new code.
+- All business data, ids, timestamps, legacy password hashes and pending reset codes (already stored as SHA-256) are copied. Refresh tokens are not, because their stored hash changes (legacy bcrypt covered only the first 72 bytes of the token), so users sign in again once their access token expires.
+
+### D15. Email through `@nestjs/mail`
+
+- Legacy: `sendEmail` posted to the Brevo HTTP API (hosts that block SMTP) with `EMAIL_FROM`/`EMAIL_BRAND_NAME`. Now `MailModule` (`src/shared/email`) with one transport chosen by `MAIL_TRANSPORT`: `smtp` (`SMTP_URL`), `brevo` (a `MailTransport` for the same Brevo endpoint) or `log`. Default: production uses `brevo` when `BREVO_API_KEY` is set, otherwise `smtp`; `log` is refused in production; elsewhere `log`, so development never sends real mail. `MAIL_FROM`/`MAIL_BRAND_NAME` win over the legacy names.
+- The branded HTML layout and subjects are kept. Transient provider failures are retried by the mailer. Welcome emails are sent after the user is committed and their failure is only logged; reset-code emails still fail the request (500, legacy text) and the stored code is cleared.
+
+### D16. Refresh tokens
+
+- Same JWT secret and `{ userId }` access payload (D5). Refresh tokens now carry `type: 'refresh'` and a `jti`, and are refused as access tokens (legacy accepted them, since both had the same format). The stored copy is a SHA-256 hash compared in constant time (legacy bcrypt checked only the first 72 bytes).
+
+### D17. Error messages on 5xx
+
+- Unexpected errors still answer the generic legacy text. Errors the code raises on purpose (`ApiError`, e.g. "🛑 Failed to send reset email") keep their message, as the legacy `ApiError` did.
+
+### D18. Strict rate limit is configurable
+
+- `THROTTLE_STRICT_LIMIT` (default 10, per 15 minutes per route and IP) sets the D8 strict budget; e2e tests raise it.
+
+### D19. Counters
+
+- `users.job_id` (from 100) and `employees.employee_id` (from 1000) come from PostgreSQL sequences (`@Generated('increment')`) instead of the legacy counter collection; the data migration moves each sequence past the highest migrated value.
+- The schema-drift test now builds every entity of `src/modules` and checks that `migration:generate` would produce nothing. Before this, it ran with no entities registered and proved nothing; the sequence defaults it then caught were fixed here.

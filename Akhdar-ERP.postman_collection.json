@@ -425,7 +425,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"resetCode\": \"\"\r\n}",
+              "raw": "{\r\n    \"resetCode\": \"\",\r\n    \"email\": \"\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -443,7 +443,8 @@
                 "forgetPassword",
                 "verifyResetCode"
               ]
-            }
+            },
+            "description": "`email` is optional: when sent, the code is checked against that account only, and five wrong codes discard it."
           },
           "response": []
         },

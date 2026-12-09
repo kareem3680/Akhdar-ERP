@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Generated, Index } from 'typeorm';
 import { BaseEntity } from '../../../shared/database/base.entity.js';
 
 export const USER_ROLES = [
@@ -61,7 +61,9 @@ export class User extends BaseEntity {
   position: string | null;
 
   @Index('uq_users_job_id', { unique: true })
-  @Column({ type: 'integer', default: () => "nextval('users_job_id_seq')" })
+  // users_job_id_seq starts at 100, like the legacy mongoose-sequence counter.
+  @Column({ type: 'integer' })
+  @Generated('increment')
   jobId: number;
 
   @Column({ type: 'timestamptz', default: () => 'now()' })

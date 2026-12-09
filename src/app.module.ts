@@ -9,6 +9,8 @@ import { LegacyValidationPipe } from './common/pipes/legacy-validation.pipe.js';
 import { envSchema } from './config/env.validation.js';
 import { ObserveModule } from './observe.js';
 import { DatabaseModule } from './shared/database/database.module.js';
+import { IdentityModule } from './modules/identity/identity.module.js';
+import { EmailModule } from './shared/email/email.module.js';
 import { HealthModule } from './shared/health/health.module.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 
@@ -31,6 +33,8 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     AuthenticationModule.forRoot({}),
     AuthorizationModule.forRoot(),
     HealthModule,
+    EmailModule,
+    IdentityModule,
   ],
   controllers: [AppController],
   providers: [

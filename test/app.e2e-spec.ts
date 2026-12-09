@@ -1,4 +1,6 @@
 import request from 'supertest';
+import { DataSource } from 'typeorm';
+import { allEntities } from './utils/all-entities.js';
 import { createTestApp, type TestApp } from './utils/test-app.js';
 
 describe('Application (e2e)', () => {
@@ -64,7 +66,19 @@ describe('Application (e2e)', () => {
   });
 
   it('applies every migration and leaves no drift between entities and schema', async () => {
-    const pending = await testApp.dataSource.driver.createSchemaBuilder().log();
-    expect(pending.upQueries.map((query) => query.query)).toEqual([]);
+    const entities = allEntities();
+    expect(entities).toHaveLength(41);
+    const schema = new DataSource({
+      ...testApp.dataSource.options,
+      entities,
+      migrationsRun: false,
+    });
+    await schema.initialize();
+    try {
+      const pending = await schema.driver.createSchemaBuilder().log();
+      expect(pending.upQueries.map((query) => query.query)).toEqual([]);
+    } finally {
+      await schema.destroy();
+    }
   });
 });

@@ -19,6 +19,7 @@ export default defineConfig({
       DB_SSL: 'false',
       JWT_SECRET: 'e2e-only-secret-that-is-at-least-32-bytes-long',
       THROTTLE_LIMIT: '100000',
+      THROTTLE_STRICT_LIMIT: '100000',
     },
   },
 });

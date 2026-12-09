@@ -50,7 +50,6 @@ Sequences: `users_job_id_seq` and `employees_employee_id_seq` are owned by their
 
 - **Deleting a referenced row returns 409.** Legacy deletes left dangling references. Example: deleting an organization that still has purchase or sale orders, invoices or a loan now fails with 409 instead of orphaning those records. Rows that only point at it optionally are released: inventories are detached, customer and supplier links removed. The legacy organization delete also soft-deletes the organization's customers; the organization port must keep that step.
 - **Refresh tokens are not migrated.** Their storage format changes (see `users`), so migrated users sign in again once their access token expires. Access tokens are unaffected.
-- **Pending password-reset codes are not migrated.** A user who was mid-reset requests a new code.
 
 ## Legacy gaps recorded, not fixed
 

@@ -6,6 +6,11 @@ const optionalString = z
   .optional()
   .transform((value) => (value ? value : undefined));
 
+/** A jsonwebtoken `expiresIn` string: a count with an optional unit (`15m`, `30d`). */
+export const DURATION = /^\d+(ms|s|m|h|d|w|y)?$/;
+const DURATION_MESSAGE =
+  'Use a number with an optional unit: ms, s, m, h, d, w or y';
+
 export const envSchema = z
   .object({
     NODE_ENV: z
@@ -24,8 +29,14 @@ export const envSchema = z
     DB_MIGRATIONS_RUN: z.stringbool().default(false),
 
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-    JWT_ACCESS_EXPIRE: z.string().default('15m'),
-    JWT_REFRESH_EXPIRE: z.string().default('30d'),
+    JWT_ACCESS_EXPIRE: z
+      .string()
+      .regex(DURATION, DURATION_MESSAGE)
+      .default('15m'),
+    JWT_REFRESH_EXPIRE: z
+      .string()
+      .regex(DURATION, DURATION_MESSAGE)
+      .default('30d'),
 
     THROTTLE_TTL: z.coerce
       .number()
@@ -33,12 +44,22 @@ export const envSchema = z
       .positive()
       .default(15 * 60 * 1000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(250),
+    THROTTLE_STRICT_LIMIT: z.coerce.number().int().positive().default(10),
     TRUST_PROXY: z.string().default('1'),
 
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'log', 'debug', 'verbose'])
       .default('info'),
     ALLOWED_ORIGINS: optionalString,
+
+    MAIL_TRANSPORT: z.enum(['smtp', 'brevo', 'log']).optional(),
+    SMTP_URL: optionalString,
+    BREVO_API_KEY: optionalString,
+    MAIL_FROM: z.email().optional(),
+    MAIL_BRAND_NAME: optionalString,
+    // Legacy names, used when the MAIL_* ones are not set.
+    EMAIL_FROM: z.email().optional(),
+    EMAIL_BRAND_NAME: optionalString,
 
     OBSERVE_APP_KEY: optionalString,
     OBSERVE_APP_SECRET: optionalString,

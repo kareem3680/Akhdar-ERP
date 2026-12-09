@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { ApiError } from '../exceptions/api-error.js';
 import { LegacyValidationException } from '../exceptions/legacy-validation.exception.js';
 
 const NOT_LOGGED_IN = '🚫 You are not logged in. Please login and try again.';
@@ -81,7 +82,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message = NOT_LOGGED_IN;
     } else if (status === HttpStatus.FORBIDDEN && message === 'Forbidden') {
       message = NOT_AUTHORIZED;
-    } else if (status >= 500) {
+    } else if (status >= 500 && !(exception instanceof ApiError)) {
       this.logger.error('Server error', {
         method: request.method,
         path: request.route?.path,

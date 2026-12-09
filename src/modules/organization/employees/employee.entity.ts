@@ -2,6 +2,7 @@ import {
   Check,
   Column,
   Entity,
+  Generated,
   Index,
   JoinColumn,
   ManyToOne,
@@ -137,10 +138,9 @@ export class Employee extends BaseEntity {
   active: boolean;
 
   @Index('uq_employees_employee_id', { unique: true })
-  @Column({
-    type: 'integer',
-    default: () => "nextval('employees_employee_id_seq')",
-  })
+  // employees_employee_id_seq starts at 1000, like the legacy mongoose-sequence counter.
+  @Column({ type: 'integer' })
+  @Generated('increment')
   employeeId: number;
 
   @Column({ type: 'timestamptz', nullable: true })
