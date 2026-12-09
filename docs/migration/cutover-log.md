@@ -57,3 +57,28 @@ Fixed (behaviour changes):
 | Deleting an organization left orders, invoices and loans pointing at it, and the owner's link (the `remove` hook never ran) | Refused with 409 while required references exist, and nothing is soft-deleted; user and customer links are removed |
 
 Verification: `test/organizations.e2e-spec.ts` and the contract test (5 routes).
+
+## organization: departments
+
+Routes: `/api/v1/departments`, `/api/v1/departments/:departmentId` and `/api/v1/departments/stats/overview` (`src/modules/organization/departments`), CEO and admin only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204 with no body), messages and the `sanitizeDepartment` shape. List items carry `employeeCount`, `totalSalary`, `avgSalary`, `minSalary` and `maxSalary`; a single department adds its first 10 active employees and `stats`.
+- Names are stored lowercase and unique regardless of case. On create the code is always generated (three letters of the name and three digits); a `code` sent on create is validated, then replaced, as before; on update it is stored.
+- Delete is refused with 400 while the department has active employees (checked before the 404).
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Create and update stored any schema field sent, including `createdBy` | Only the documented fields; `createdBy` is the signed-in user on create |
+| Statistics of a single department were always 0 (the aggregation compared an ObjectId with the string id) | Real figures |
+| List and overview items gained `_id: null` from the aggregation | Not included |
+| `manager` was not checked on create and not looked up on update | Must be an existing employee (`Manager employee not found`) |
+| Name uniqueness built a regex from the client's text | Plain case-insensitive comparison |
+| Deleting a department whose only employees were inactive left them pointing at nothing | Refused with 409 while any employee belongs to it |
+| Department codes used `Math.random` | `crypto.randomInt` |
+| `active`, `description` and `location` were not validated by the route (only the Mongoose schema checked the description length) | Validated with field errors |
+
+Verification: `test/departments.e2e-spec.ts` and the contract test (6 routes).

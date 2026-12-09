@@ -65,3 +65,35 @@ export const Trim = (): PropertyDecorator =>
 /** express-validator's `trim().toLowerCase()` sanitizers. */
 export const TrimLowerCase = (): PropertyDecorator =>
   Transform(mapStrings((text) => text.trim().toLowerCase()));
+
+/**
+ * express-validator's `isFloat({ min })`: a number, or a numeric string (converted to a
+ * number, as Mongoose cast it).
+ */
+export function IsLegacyFloat(
+  min: number,
+  options?: ValidationOptions,
+): PropertyDecorator {
+  const validate = ValidateBy(
+    {
+      name: 'isLegacyFloat',
+      constraints: [min],
+      validator: {
+        validate: (value) =>
+          typeof value === 'number' && Number.isFinite(value) && value >= min,
+      },
+    },
+    options,
+  );
+  const toNumber = Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' &&
+    value.trim() !== '' &&
+    !Number.isNaN(Number(value))
+      ? Number(value)
+      : value,
+  );
+  return (target, key) => {
+    toNumber(target, key);
+    validate(target, key);
+  };
+}
