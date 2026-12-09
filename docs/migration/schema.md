@@ -14,7 +14,7 @@ The PostgreSQL schema that replaces the 29 Mongoose models listed in `inventory.
 | Embedded arrays | Child tables with `position` (array order), the parent id and `ON DELETE CASCADE`; subdocument `_id`s are kept as row ids. |
 | Arrays of references | Join tables with a composite primary key and `ON DELETE CASCADE` on both sides. |
 | Arrays of scalars | `varchar[]` (`organizations.locations`, `products.img`), `timestamptz[]` (`users.reset_code_requests`); employee `documents` is `jsonb`. |
-| Foreign keys | Every reference is a real FK with an index. Required references are `ON DELETE RESTRICT`; the violation (SQLSTATE 23001 for RESTRICT, 23503 otherwise) is answered with 409 by the global exception filter (legacy had no such case, it orphaned the references). Optional references are `ON DELETE SET NULL`. |
+| Foreign keys | Every reference is a real FK with an index. Required references are `ON DELETE RESTRICT`; the refusal (SQLSTATE 23001) is answered with 409 by the global exception filter; a write naming a missing row (23503) with 400 (legacy had no such case, it orphaned the references). Optional references are `ON DELETE SET NULL`. |
 | Checks | Only structural rules that the legacy code enforced on every write path: one stock location, the loan borrower matching its type, no employee managing themselves. Value ranges (`min`, `max`) are validated by request DTOs, as legacy validators did. They are not CHECK constraints, because legacy `findOneAndUpdate` calls skipped those validators and existing data may be outside them. |
 | Soft delete | Kept as in the legacy app: `customers.is_deleted`, `suppliers.is_deleted` (hidden from default selects), `employees.deleted_at`. |
 

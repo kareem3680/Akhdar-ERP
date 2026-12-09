@@ -1,12 +1,29 @@
-import type { ArgumentMetadata } from '@nestjs/common';
-import { IsInt, IsString, Min, ValidateNested } from 'class-validator';
+import type { ArgumentMetadata, ArgumentsHost } from '@nestjs/common';
+import {
+  IsInt,
+  IsString,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+import { QueryFailedError } from 'typeorm';
 import { Type } from 'class-transformer';
 import { LegacyValidationException } from './exceptions/legacy-validation.exception.js';
+import {
+  HttpExceptionFilter,
+  MISSING_REFERENCE,
+  STILL_REFERENCED,
+} from './filters/http-exception.filter.js';
 import { sanitizeValue } from './middleware/sanitize-input.middleware.js';
 import { LegacyValidationPipe } from './pipes/legacy-validation.pipe.js';
 import { ObjectIdPipe } from './pipes/object-id.pipe.js';
 import { pickFields } from './query/list-query.js';
 import { compact } from './utils/compact.js';
+import {
+  OptionalField,
+  Trim,
+  TrimLowerCase,
+} from './validation/legacy-validators.js';
 import { isObjectId, newObjectId } from '../shared/database/object-id.js';
 
 class ItemDto {
@@ -101,5 +118,70 @@ describe('common building blocks', () => {
     expect(pickFields([{ id: '1', name: 'x', email: 'y' }], 'name')).toEqual([
       { id: '1', name: 'x' },
     ]);
+  });
+});
+
+class TrimmedDto {
+  @OptionalField()
+  @Trim()
+  @MinLength(2, { message: 'name too short' })
+  name?: string;
+
+  @TrimLowerCase()
+  @IsString({ message: 'email must be a string' })
+  email: string;
+}
+
+describe('legacy sanitizers and database errors', () => {
+  const body: ArgumentMetadata = { type: 'body', metatype: TrimmedDto };
+
+  it('trims and lowercases before validating, and skips only absent optional fields', async () => {
+    const pipe = new LegacyValidationPipe();
+    await expect(
+      pipe.transform({ name: '  ab  ', email: ' A@B.COM ' }, body),
+    ).resolves.toEqual({ name: 'ab', email: 'a@b.com' });
+    await expect(pipe.transform({ email: 'x' }, body)).resolves.toEqual({
+      email: 'x',
+    });
+    await expect(
+      pipe.transform({ name: null, email: 'x' }, body),
+    ).rejects.toBeInstanceOf(LegacyValidationException);
+    await expect(
+      pipe.transform({ name: ' a ', email: 'x' }, body),
+    ).rejects.toBeInstanceOf(LegacyValidationException);
+  });
+
+  it('answers foreign key refusals with 409 and missing references with 400', () => {
+    const answer = (code: string) => {
+      const json = vi.fn((_body: unknown) => undefined);
+      const status = vi.fn((_code: number) => ({ json }));
+      const host = {
+        switchToHttp: () => ({
+          getRequest: () => ({ method: 'DELETE', path: '/x' }),
+          getResponse: () => ({ status }),
+        }),
+      } as unknown as ArgumentsHost;
+      new HttpExceptionFilter().catch(
+        new QueryFailedError(
+          'DELETE',
+          [],
+          Object.assign(new Error(), { code }),
+        ),
+        host,
+      );
+      return {
+        status: status.mock.calls[0]?.[0],
+        body: json.mock.calls[0]?.[0],
+      };
+    };
+
+    expect(answer('23001')).toEqual({
+      status: 409,
+      body: { status: 'fail', message: STILL_REFERENCED },
+    });
+    expect(answer('23503')).toEqual({
+      status: 400,
+      body: { status: 'fail', message: MISSING_REFERENCE },
+    });
   });
 });
