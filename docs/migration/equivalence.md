@@ -94,3 +94,11 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 
 - Followed in intent: `src/common`, `src/config`, `src/shared/{database,health,rate-limit,...}`, `src/modules/<domain>/<feature>` with DTOs, repository and entities next to the feature.
 - Deviations (NestJS docs and skills win): no `CommonModule`/`SharedModule` catch-alls (pure helpers live in plain files); no Passport strategies (`@nestjs/authentication`); no `cache`, `email` or `tenant` shared modules until a feature needs them; no empty placeholder files; no `companies` module or `add-company-id` script — the reference comes from another project (`auth-nest`), and the legacy ERP has no company/tenant concept (see `schema.md`, "Tenancy").
+
+### D13. Referential integrity on delete
+
+- Every legacy reference is a foreign key (`schema.md`). Required references are `RESTRICT`: deleting a row that others still need (e.g., an organization with orders or invoices) is refused with 409 instead of leaving dangling ids as the legacy app did. Optional references are `SET NULL`; embedded arrays and link tables cascade.
+
+### D14. Data carried over by the data migration
+
+- All business data, ids, timestamps and legacy password hashes are copied. Refresh tokens and pending reset codes are not, because their stored format changes. Users re-authenticate when their access token expires, and anyone mid-reset requests a new code.

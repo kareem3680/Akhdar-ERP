@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
 import type { Env } from '../../config/env.validation.js';
+import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
 type DatabaseEnv = Pick<
   Env,
@@ -57,6 +58,7 @@ export function buildDataSourceOptions(env: DatabaseEnv): DataSourceOptions {
         }
       : false,
     synchronize: false,
+    namingStrategy: new SnakeNamingStrategy(),
     migrations: [migrationsGlob],
     migrationsRun: env.DB_MIGRATIONS_RUN,
     migrationsTableName: 'migrations',
