@@ -1,0 +1,55 @@
+import { z } from 'zod';
+
+const optionalString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'production', 'test'])
+      .default('development'),
+    PORT: z.coerce.number().int().positive().default(8000),
+
+    DATABASE_URL: optionalString,
+    DB_HOST: z.string().default('localhost'),
+    DB_PORT: z.coerce.number().int().positive().default(5432),
+    DB_USERNAME: z.string().default('postgres'),
+    DB_PASSWORD: z.string().default(''),
+    DB_DATABASE: z.string().default('akhdar_erp'),
+    DB_SSL: z.stringbool().optional(),
+    DB_SSL_CA: optionalString,
+    DB_MIGRATIONS_RUN: z.stringbool().default(false),
+
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    JWT_ACCESS_EXPIRE: z.string().default('15m'),
+    JWT_REFRESH_EXPIRE: z.string().default('30d'),
+
+    THROTTLE_TTL: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60 * 1000),
+    THROTTLE_LIMIT: z.coerce.number().int().positive().default(250),
+    TRUST_PROXY: z.string().default('1'),
+
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'log', 'debug', 'verbose'])
+      .default('info'),
+    ALLOWED_ORIGINS: optionalString,
+
+    OBSERVE_APP_KEY: optionalString,
+    OBSERVE_APP_SECRET: optionalString,
+  })
+  .refine(
+    (env) =>
+      env.DATABASE_URL || env.DB_PASSWORD || env.NODE_ENV !== 'production',
+    {
+      message: 'Set DATABASE_URL or DB_PASSWORD in production',
+      path: ['DATABASE_URL'],
+    },
+  );
+
+export type Env = z.infer<typeof envSchema>;

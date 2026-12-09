@@ -6,5 +6,19 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    exclude: ['node_modules/**', 'dist/**'],
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
+    // The e2e suite needs the throwaway database: `npm run db:test:up`.
+    env: {
+      NODE_ENV: 'test',
+      DB_HOST: process.env.TEST_DB_HOST ?? 'localhost',
+      DB_PORT: process.env.TEST_DB_PORT ?? '5433',
+      DB_USERNAME: process.env.TEST_DB_USERNAME ?? 'test',
+      DB_PASSWORD: process.env.TEST_DB_PASSWORD ?? 'test',
+      DB_SSL: 'false',
+      JWT_SECRET: 'e2e-only-secret-that-is-at-least-32-bytes-long',
+      THROTTLE_LIMIT: '100000',
+    },
   },
 });

@@ -1,22 +1,41 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
+import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { LegacyValidationPipe } from './common/pipes/legacy-validation.pipe.js';
+import { envSchema } from './config/env.validation.js';
+import { ObserveModule } from './observe.js';
+import { DatabaseModule } from './shared/database/database.module.js';
+import { HealthModule } from './shared/health/health.module.js';
+import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
+    // Options are read when this file is imported: start with `--env-file-if-exists=.env` (see package.json).
     ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'api',
+      enabled:
+        Boolean(process.env.OBSERVE_APP_KEY) && process.env.NODE_ENV !== 'test',
+      appKey: process.env.OBSERVE_APP_KEY ?? '',
+      appSecret: process.env.OBSERVE_APP_SECRET ?? '',
+      serviceId: 'akhdar-erp-api',
+      http: { ignore: ['/health', '/ready'] },
     }),
+    ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
+    DatabaseModule,
+    // Global guards run in import order: rate limiting first (it counts failed sign-ins too),
+    // then authentication, then authorization (which denies routes that declare no check).
+    RateLimitModule,
+    AuthenticationModule.forRoot({}),
+    AuthorizationModule.forRoot(),
+    HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    { provide: APP_PIPE, useClass: LegacyValidationPipe },
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+  ],
 })
 export class AppModule {}
