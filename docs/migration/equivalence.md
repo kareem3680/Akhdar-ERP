@@ -97,7 +97,7 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 
 ### D13. Referential integrity on delete
 
-- Every legacy reference is a foreign key (`schema.md`). Required references are `RESTRICT`: deleting a row that others still need (e.g., an organization with orders or invoices) is refused with 409 instead of leaving dangling ids as the legacy app did. Optional references are `SET NULL`; embedded arrays and link tables cascade.
+- Every legacy reference is a foreign key (`schema.md`). Required references are `RESTRICT`: deleting a row that others still need (e.g., an organization with orders or invoices) is refused with 409 instead of leaving dangling ids as the legacy app did: `{ status: 'fail', message: '🛑 This record is still used by other records and cannot be removed' }` from the global filter (SQLSTATE 23001/23503). Optional references are `SET NULL`; embedded arrays and link tables cascade.
 
 ### D14. Data carried over by the data migration
 

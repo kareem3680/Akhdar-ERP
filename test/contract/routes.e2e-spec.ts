@@ -20,9 +20,22 @@ interface LegacyRoute {
 const readJson = <T>(name: string): T =>
   JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')) as T;
 const legacyRoutes = readJson<LegacyRoute[]>('./legacy-routes.json');
-const { modules } = readJson<{ modules: string[] }>('./cutover.json');
+// Whole legacy modules, or features (a route prefix within a legacy module) while a
+// module is moved feature by feature.
+const { modules, features = [] } = readJson<{
+  modules: string[];
+  features?: { module: string; path: string }[];
+}>('./cutover.json');
 const routes = legacyRoutes.filter(
-  (route) => modules.includes(route.legacyModule) && route.registered !== false,
+  (route) =>
+    route.registered !== false &&
+    (modules.includes(route.legacyModule) ||
+      features.some(
+        (feature) =>
+          feature.module === route.legacyModule &&
+          (route.path === feature.path ||
+            route.path.startsWith(`${feature.path}/`)),
+      )),
 );
 
 const NOT_LOGGED_IN = '🚫 You are not logged in. Please login and try again.';

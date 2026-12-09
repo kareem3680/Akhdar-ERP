@@ -8,11 +8,14 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiError } from '../exceptions/api-error.js';
+import { isForeignKeyViolation } from '../../shared/database/postgres-errors.js';
 import { LegacyValidationException } from '../exceptions/legacy-validation.exception.js';
 
 const NOT_LOGGED_IN = '🚫 You are not logged in. Please login and try again.';
 const NOT_AUTHORIZED = '🚫 You are not authorized to access this route';
 const INTERNAL_ERROR = '🛑 Something went wrong, please try again later';
+export const STILL_REFERENCED =
+  '🛑 This record is still used by other records and cannot be removed';
 
 function messageOf(response: string | object): string | undefined {
   if (typeof response === 'string') return response;
@@ -31,8 +34,9 @@ function errorCodeOf(response: string | object): string | undefined {
 
 /**
  * Answers every error with the legacy bodies: `{ status, message }` ("fail" for 4xx,
- * "error" for 5xx), `{ errors }` for validation failures, and the legacy text for
- * unknown routes, missing credentials and denied roles. Unexpected errors are logged
+ * "error" for 5xx), `{ errors }` for validation failures, 409 for a row still referenced
+ * by a foreign key, and the legacy text for unknown routes, missing credentials and denied
+ * roles. Unexpected errors are logged
  * once here and answered with a generic message (no stack traces or internals).
  */
 @Catch()
@@ -48,6 +52,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
       response
         .status(HttpStatus.BAD_REQUEST)
         .json({ errors: exception.errors });
+      return;
+    }
+
+    // A required foreign key refused the change (D13): the row is still referenced.
+    if (isForeignKeyViolation(exception)) {
+      response
+        .status(HttpStatus.CONFLICT)
+        .json({ status: 'fail', message: STILL_REFERENCED });
       return;
     }
 

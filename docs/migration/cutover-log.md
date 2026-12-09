@@ -36,3 +36,24 @@ Other differences:
 - `verifyResetCode` accepts an optional `email` (Postman updated); without it the legacy lookup by code is kept.
 
 Verification: `test/identity.e2e-spec.ts` (behaviour) and `test/contract/routes.e2e-spec.ts` (every identity route: guest 401, wrong role 403, allowed call reaches the handler).
+
+## organization: organizations
+
+Routes: `/api/v1/organizations` and `/api/v1/organizations/:id` (`src/modules/organization/organizations`). The customer routes nested under `/organizations/:organizationId/customers` belong to the customer module and move with it. The rest of the legacy organization module (employees, departments, attendance, representatives) follows feature by feature; `test/contract/cutover.json` lists cut-over features by path.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204 with no body), messages and the `sanitizeOrganization` shape. Created or updated organizations show `userId: { id }`; reads show the owner's id, name, email and role.
+- Non-admin users (CEO included) only list, read, update and delete organizations they own. Any allowed role may create an organization for any existing user.
+- Creating an organization adds it to the owner's organizations; deleting one soft-deletes its customers (status `inactive`).
+- Lists still return `customers: []`; a single organization lists its customers that are not soft-deleted.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Update accepted any schema field, including `userId` (moving the organization to another owner) | Only the validated fields; the owner cannot be changed here |
+| `employeeCount` was always 0 (the virtual was never populated) | Number of users linked to the organization |
+| Deleting an organization left orders, invoices and loans pointing at it, and the owner's link (the `remove` hook never ran) | Refused with 409 while required references exist, and nothing is soft-deleted; user and customer links are removed |
+
+Verification: `test/organizations.e2e-spec.ts` and the contract test (5 routes).

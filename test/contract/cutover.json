@@ -1,1 +1,9 @@
-{ "modules": ["identity"] }
+{
+  "modules": ["identity"],
+  "features": [
+    {
+      "module": "organization",
+      "path": "/api/v1/organizations"
+    }
+  ]
+}
