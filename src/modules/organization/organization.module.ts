@@ -14,6 +14,10 @@ import { OrganizationsController } from './organizations/organizations.controlle
 import { OrganizationsRepository } from './organizations/organizations.repository.js';
 import { OrganizationsService } from './organizations/organizations.service.js';
 import { UserOrganization } from './organizations/user-organization.entity.js';
+import { Representative } from './representatives/representative.entity.js';
+import { RepresentativesController } from './representatives/representatives.controller.js';
+import { RepresentativesRepository } from './representatives/representatives.repository.js';
+import { RepresentativesService } from './representatives/representatives.service.js';
 
 @Module({
   imports: [
@@ -25,15 +29,22 @@ import { UserOrganization } from './organizations/user-organization.entity.js';
       CustomerOrganization,
       Department,
       Employee,
+      Representative,
     ]),
     IdentityModule,
   ],
-  controllers: [OrganizationsController, DepartmentsController],
+  controllers: [
+    OrganizationsController,
+    DepartmentsController,
+    RepresentativesController,
+  ],
   providers: [
     OrganizationsRepository,
     OrganizationsService,
     DepartmentsRepository,
     DepartmentsService,
+    RepresentativesRepository,
+    RepresentativesService,
   ],
 })
 export class OrganizationModule {}

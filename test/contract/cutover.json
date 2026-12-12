@@ -8,6 +8,10 @@
     {
       "module": "organization",
       "path": "/api/v1/departments"
+    },
+    {
+      "module": "organization",
+      "path": "/api/v1/representatives"
     }
   ]
 }

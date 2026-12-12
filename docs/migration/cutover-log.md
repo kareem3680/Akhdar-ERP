@@ -82,3 +82,22 @@ Fixed (behaviour changes):
 | `active`, `description` and `location` were not validated by the route (only the Mongoose schema checked the description length) | Validated with field errors |
 
 Verification: `test/departments.e2e-spec.ts` and the contract test (6 routes).
+
+## organization: representatives
+
+Routes: `/api/v1/representatives`, `/api/v1/representatives/stats` and `/api/v1/representatives/:id` (`src/modules/organization/representatives`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204 with no body), messages and the `sanitizeRepresentative` shape. Lists show `user` and `supervisor` with the legacy selected fields (`_id`, name, email, phone, role, position; a single read adds jobId and hireDate); create and update show their ids.
+- One profile per user (`🛑 User already has a representative profile`), checked by the service as before; there is still no unique index.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Update stored any schema field sent, including `user` (moving the profile to another user) and an unchecked `supervisor` | Only the validated fields; `supervisor` must be an existing user (`🛑 Supervisor not found`) |
+| `active` on create was not validated | `Active must be a boolean value` |
+| The statistics object carried `_id: null` from the aggregation | Not included |
+
+Verification: `test/representatives.e2e-spec.ts` and the contract test (6 routes).

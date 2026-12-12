@@ -61,7 +61,7 @@ export const DepartmentField = {
   budget: () =>
     applyDecorators(
       OptionalField(),
-      IsLegacyFloat(0, { message: 'Budget cannot be negative' }),
+      IsLegacyFloat({ min: 0 }, { message: 'Budget cannot be negative' }),
     ),
   location: () =>
     applyDecorators(
