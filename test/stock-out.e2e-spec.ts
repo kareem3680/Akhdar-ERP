@@ -142,4 +142,21 @@ describe('Stock out against sale orders (e2e)', () => {
     const employee = await createUser(testApp, { role: 'employee' });
     expect((await stockOut(short.order.id, employee.token)).status).toBe(403);
   });
+
+  it("refuses a CEO outside the order's organization and leaves the stock", async () => {
+    const { order, productId, inventoryId } = await createSaleOrder(
+      testApp,
+      admin.token,
+      references,
+    );
+    const ceo = await createUser(testApp, { role: 'CEO' });
+
+    const refused = await stockOut(order.id, ceo.token);
+
+    expect(refused.status).toBe(403);
+    expect(refused.body.message).toBe(
+      'Unauthorized to deliver this sale order',
+    );
+    expect(await stockOf(testApp, productId, inventoryId)).toBe(50);
+  });
 });
