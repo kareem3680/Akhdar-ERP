@@ -59,7 +59,7 @@ export class JournalsService {
     const page = await this.journals.entriesOf(id);
     return {
       journal: toJournalResponse(journal),
-      entries: page.data.map(toJournalEntryResponse),
+      entries: page.data.map((entry) => toJournalEntryResponse(entry)),
       results: page.results,
       paginationResult: page.paginationResult,
     };

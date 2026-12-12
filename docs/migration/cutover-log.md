@@ -557,3 +557,24 @@ Fixed (behaviour changes):
 | Two concurrent creates with the same code: the second failed on the unique index with a server error | 400 `🛑 Journal code already exists` |
 
 Verification: `test/journals.e2e-spec.ts` and the contract test (4 routes).
+
+## accounting: journal entries
+
+Routes: `POST|GET /api/v1/journal-entries`, `GET|PATCH|DELETE /api/v1/journal-entries/:journalEntryId` and `POST /api/v1/journal-entries/post/:journalEntryId` (`src/modules/accounting/journal-entries`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages, validation messages and the `sanitizeJournalEntry` shape; lists and the single read populate the journal (`{ _id, name, journalType }`) and each line's account (`{ _id, name, code }`, plus `type` on the single read).
+- `🛑 No journal found with ID: …` and `🛑 No account found with ID: …` (404) on create; `🛑 No document for this ID: …` on the single read; `🛑 No journal entry found with ID: …` (404); `🛑 Cannot update posted journal entry`, `🛑 Cannot delete posted journal entry`, `🛑 Journal entry already posted` (400).
+- The reference defaults to `JE-<timestamp>-<count + 1>`; entries start as drafts; deleting removes the entry and its lines.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| An unbalanced entry failed in the model hook with a server error | 400 `Total debits must equal total credits` (differences below one millionth tolerated) |
+| Create and update assigned any body field: an entry could be created or updated as `posted` without moving any balance, and lines were not re-validated on update | Create takes the validated fields (and `date`); update takes `journalId`, `lines` (validated and balanced as on create), `reference`, `notes`, `date` and `status` `draft`/`void` only; posting goes through its route |
+| Posting a line with both a debit and a credit applied the debit only | Each line moves its account by `debit − credit` |
+| Posting saved the status and each balance separately: two concurrent posts could both apply the balances, and a failure part-way left balances half moved | One transaction with the entry and its accounts locked |
+
+Verification: `test/journal-entries.e2e-spec.ts` and the contract test (6 routes).

@@ -3,9 +3,10 @@ import type { JournalEntry } from './journal-entry.entity.js';
 
 /**
  * The legacy `sanitizeJournalEntry` shape, with the totals of its lines. Each line's
- * account is its id, or `{ _id, name, code }` where the read populated it.
+ * account is its id, or `{ _id, name, code }` where the read populated it (`type` too on
+ * the single read).
  */
-export function toJournalEntryResponse(entry: JournalEntry) {
+export function toJournalEntryResponse(entry: JournalEntry, detail = false) {
   const lines = [...(entry.lines ?? [])].sort(
     (a, b) => a.position - b.position,
   );
@@ -21,11 +22,12 @@ export function toJournalEntryResponse(entry: JournalEntry) {
     lines: lines.map((line) =>
       compact({
         accountId: line.account
-          ? {
+          ? compact({
               _id: line.account.id,
               name: line.account.name,
               code: line.account.code,
-            }
+              type: detail ? line.account.type : undefined,
+            })
           : line.accountId,
         description: line.description,
         debit: line.debit,
