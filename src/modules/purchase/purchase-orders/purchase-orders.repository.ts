@@ -16,6 +16,7 @@ import {
 import { isUniqueViolation } from '../../../shared/database/postgres-errors.js';
 import { Inventory } from '../../inventory/inventories/inventory.entity.js';
 import { moveStock } from '../../inventory/stocks/stock-movements.js';
+import type { Stock } from '../../inventory/stocks/stock.entity.js';
 import { Supplier } from '../../inventory/suppliers/supplier.entity.js';
 import { Organization } from '../../organization/organizations/organization.entity.js';
 import { UserOrganization } from '../../organization/organizations/user-organization.entity.js';
@@ -38,20 +39,25 @@ export type OrderLine = Pick<
   | 'inventoryId'
 >;
 
-/** Units received against a line, by its position in the order. */
+/**
+ * Units received against a line, by its position in the order, into the line's
+ * inventory unless another one is named.
+ */
 export interface Receipt {
   position: number;
   units: number;
+  inventoryId?: string;
 }
 
 export type ReceiveRefusal =
   | { reason: 'missing' }
   | { reason: 'status'; status: PurchaseOrderStatus }
   | {
-      reason: 'negative' | 'exceeds' | 'inventory';
+      reason: 'negative' | 'exceeds';
       line: PurchaseOrderItem;
       units: number;
     }
+  | { reason: 'inventory'; line: PurchaseOrderItem; inventoryId: string | null }
   | {
       reason: 'capacity';
       inventory: Inventory;
@@ -59,7 +65,12 @@ export type ReceiveRefusal =
     };
 
 export type ReceiveResult =
-  | { ok: true; order: PurchaseOrder; received: Receipt[] }
+  | {
+      ok: true;
+      order: PurchaseOrder;
+      received: { line: PurchaseOrderItem; units: number }[];
+      stocks: Stock[];
+    }
   | ({ ok: false } & ReceiveRefusal);
 
 class Refused extends Error {
@@ -262,24 +273,31 @@ export class PurchaseOrdersRepository {
         const lines = byPosition(
           await manager.findBy(PurchaseOrderItem, { purchaseOrderId: id }),
         );
-        const received = receipts.filter(({ units }) => units !== 0);
-        for (const { position, units } of received) {
-          const line = lines[position] as PurchaseOrderItem;
+        const received = receipts
+          .filter(({ units }) => units !== 0)
+          .map((receipt) => {
+            const line = lines[receipt.position] as PurchaseOrderItem;
+            return {
+              line,
+              units: receipt.units,
+              inventoryId: receipt.inventoryId ?? line.inventoryId,
+            };
+          });
+        const pending = new Map<PurchaseOrderItem, number>();
+        for (const { line, units, inventoryId } of received) {
           if (units < 0) throw new Refused({ reason: 'negative', line, units });
-          if (units > remainingOf(line)) {
-            throw new Refused({ reason: 'exceeds', line, units });
+          const total = (pending.get(line) ?? 0) + units;
+          if (total > remainingOf(line)) {
+            throw new Refused({ reason: 'exceeds', line, units: total });
           }
-          if (!line.inventoryId) {
-            throw new Refused({ reason: 'inventory', line, units });
+          pending.set(line, total);
+          if (!inventoryId) {
+            throw new Refused({ reason: 'inventory', line, inventoryId });
           }
         }
 
         const inventoryIds = [
-          ...new Set(
-            received.map(
-              ({ position }) => lines[position]?.inventoryId as string,
-            ),
-          ),
+          ...new Set(received.map(({ inventoryId }) => inventoryId as string)),
         ].sort();
         const inventories = new Map(
           (
@@ -291,11 +309,16 @@ export class PurchaseOrdersRepository {
           ).map((inventory) => [inventory.id, inventory]),
         );
 
-        for (const { position, units } of received) {
-          const line = lines[position] as PurchaseOrderItem;
-          const inventory = inventories.get(line.inventoryId as string);
-          if (!inventory)
-            throw new Refused({ reason: 'inventory', line, units });
+        const stocks: Stock[] = [];
+        for (const { line, units, inventoryId } of received) {
+          const inventory = inventories.get(inventoryId as string);
+          if (!inventory) {
+            throw new Refused({
+              reason: 'inventory',
+              line,
+              inventoryId: inventoryId ?? null,
+            });
+          }
           if (units > inventory.capacity) {
             throw new Refused({
               reason: 'capacity',
@@ -304,16 +327,18 @@ export class PurchaseOrdersRepository {
             });
           }
           inventory.capacity -= units;
-          await moveStock(
-            manager,
-            { productId: line.productId, inventoryId: inventory.id },
-            units,
-            {
-              type: 'purchase',
-              referenceId: id,
-              referenceType: 'PurchaseOrder',
-              performedById: userId,
-            },
+          stocks.push(
+            await moveStock(
+              manager,
+              { productId: line.productId, inventoryId: inventory.id },
+              units,
+              {
+                type: 'purchase',
+                referenceId: id,
+                referenceType: 'PurchaseOrder',
+                performedById: userId,
+              },
+            ),
           );
           line.remainingQuantity = remainingOf(line) - units;
           line.deliveredQuantity += units;
@@ -338,7 +363,8 @@ export class PurchaseOrdersRepository {
         }
         return {
           ok: true as const,
-          received,
+          received: received.map(({ line, units }) => ({ line, units })),
+          stocks,
           order: await manager.findOneOrFail(PurchaseOrder, {
             where: { id },
             relations: WITH_LINES,

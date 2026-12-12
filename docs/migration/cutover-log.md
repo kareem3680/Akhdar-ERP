@@ -353,3 +353,27 @@ Fixed (behaviour changes):
 | The status checks and the status write were separate; concurrent requests could both pass | The write is conditional on the status that was checked |
 
 Verification: `test/purchase-orders.e2e-spec.ts` and the contract test (12 routes).
+
+## inv: stock in
+
+Route: `POST /api/v1/stocks/purchase-orders/stock-in/:purchaseOrderId` (`src/modules/purchase/stock-in`, beside the purchase orders it depends on), admin and CEO only.
+
+Kept from legacy:
+
+- Path, roles, status 200, message, the `{ purchaseOrder, stocks }` shape (`sanitizePurchaseOrder` with ids, `sanitizeStock` for each stock received into) and the legacy messages: unknown order (404), already delivered (400), a line without `inventoryId`, `productId` or `deliveredQuantity` (400), unknown inventory (404), not enough capacity (400).
+- Goods go into the inventory each line names (which may differ from the inventory the order planned); the stock is created if missing and the inventory's capacity falls by the units received. The order becomes `delivered` once nothing remains to receive.
+- The purchase entry in the `purchases` journal (accounts `purchases-expense` and `supplier (AP)`), written only when they exist and never undoing the stock-in.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Stock-in ignored the order's lines: any product, in any quantity, as many times as asked; the lines' delivered and remaining quantities never moved, so the order could only become `delivered` through the delivery route | Each product must be on the order (400 `🛑 Product <id> is not on this purchase order`) and is counted against its lines' remaining quantities (400 `🛑 Received quantity for product <name> exceeds remaining quantity. ...`); the lines record what was received, as a delivery does |
+| Every stock-in posted the order's full `totalAmount` to the purchases journal, however little was received and however often it was called | The entry is for the value received: units × the line's net unit price (its total ÷ its quantity) |
+| Draft, canceled and invoiced orders could be stocked in | Only approved or shipped orders, like a delivery (400 `🛑 Cannot stock in a purchase order with status: <status>`) |
+| Products were stocked one by one; a refused line left the earlier ones stocked | One transaction, with the order, inventories and stocks locked; capacity is checked across all lines |
+| Missing or malformed `products`, or a malformed id, caused a server error; text quantities were concatenated to the stock | 400 field errors; quantities are read as numbers |
+| The stock movement was not recorded and the stock status was not updated | A `purchase` movement referencing the order; the status follows the quantity |
+| A CEO could stock in any organization's order | Non-admins only those of their organizations (403 `Unauthorized to deliver this purchase order`), as for deliveries |
+
+Verification: `test/stock-in.e2e-spec.ts` (including the journal entry and the rollback) and the contract test (1 route).

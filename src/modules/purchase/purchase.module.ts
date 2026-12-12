@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountingModule } from '../accounting/accounting.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { Inventory } from '../inventory/inventories/inventory.entity.js';
 import { StockTransaction } from '../inventory/stocks/stock-transaction.entity.js';
@@ -13,10 +14,13 @@ import { PurchaseOrder } from './purchase-orders/purchase-order.entity.js';
 import { PurchaseOrdersController } from './purchase-orders/purchase-orders.controller.js';
 import { PurchaseOrdersRepository } from './purchase-orders/purchase-orders.repository.js';
 import { PurchaseOrdersService } from './purchase-orders/purchase-orders.service.js';
+import { StockInController } from './stock-in/stock-in.controller.js';
+import { StockInService } from './stock-in/stock-in.service.js';
 
 @Module({
   imports: [
     IdentityModule,
+    AccountingModule,
     TypeOrmModule.forFeature([
       PurchaseOrder,
       PurchaseOrderItem,
@@ -29,7 +33,7 @@ import { PurchaseOrdersService } from './purchase-orders/purchase-orders.service
       StockTransaction,
     ]),
   ],
-  controllers: [PurchaseOrdersController],
-  providers: [PurchaseOrdersRepository, PurchaseOrdersService],
+  controllers: [PurchaseOrdersController, StockInController],
+  providers: [PurchaseOrdersRepository, PurchaseOrdersService, StockInService],
 })
 export class PurchaseModule {}
