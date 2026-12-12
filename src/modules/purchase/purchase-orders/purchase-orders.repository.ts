@@ -13,6 +13,10 @@ import {
   type Page,
   type RawQuery,
 } from '../../../common/query/list-query.js';
+import {
+  monthBounds,
+  monthlyNumber,
+} from '../../../common/utils/monthly-number.js';
 import { isUniqueViolation } from '../../../shared/database/postgres-errors.js';
 import { Inventory } from '../../inventory/inventories/inventory.entity.js';
 import { moveStock } from '../../inventory/stocks/stock-movements.js';
@@ -141,8 +145,7 @@ export class PurchaseOrdersRepository {
     for (let attempt = 1; ; attempt++) {
       try {
         return await this.dataSource.transaction(async (manager) => {
-          const start = new Date(now.getFullYear(), now.getMonth(), 1);
-          const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          const { start, end } = monthBounds(now);
           const count = await manager
             .createQueryBuilder(PurchaseOrder, 'order')
             .where('order.createdAt >= :start AND order.createdAt < :end', {
@@ -150,11 +153,10 @@ export class PurchaseOrdersRepository {
               end,
             })
             .getCount();
-          const month = String(now.getMonth() + 1).padStart(2, '0');
           return manager.save(
             manager.create(PurchaseOrder, {
               ...values,
-              invoiceNumber: `PO-${now.getFullYear()}${month}-${String(count + attempt).padStart(4, '0')}`,
+              invoiceNumber: monthlyNumber('PO', now, count + attempt),
               products: this.items(manager, lines),
             }),
           );

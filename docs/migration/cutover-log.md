@@ -422,3 +422,30 @@ Fixed (behaviour changes):
 | A CEO could pay and read the payments of every organization's invoices | Non-admins only those of their organizations (403), as for invoices |
 
 Verification: `test/purchase-invoice-payments.e2e-spec.ts` (including the concurrency and rounding cases) and the contract test (3 routes).
+
+## sales: sale orders
+
+Routes: `/api/v1/sale-orders` CRUD, the `status/draft|approved|delivered` lists and the `approve|ship|deliver|cancel/:id` status routes (`src/modules/sales/sale-orders`). Reads need sign-in only; writes admin and employee; delete admin only.
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and validation messages. The response is the legacy `sanitizeSaleOrder` shape, populated as legacy populated it (the single read shows each line's inventory as `{_id, name, location}`).
+- Numbering `SO-<yyyymm>-<n>`, the stock check at creation and on product updates (`Stock not found for product … in inventory …` 404, `Insufficient stock for product …. Available: …, Requested: …` 400), and the line arithmetic: the product's wholesale price (the request's is ignored, as before), name and code; the request's retail price, discount and tax (tax 0 when not given); `total = quantity × price − discount % + tax %`; `totalAmount` = lines + shipping cost.
+- Transitions `draft|pending → approved|canceled`, `approved → shipped|canceled`, `shipped → delivered|canceled`; only drafts are updated or soft deleted.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Shipping removed the stock without checking it was there (stocks went negative) and outside any transaction | Shipping checks every line's stock and removes it all or nothing, with the order, inventories and stocks locked |
+| Canceling added the order's quantities back whatever happened before: canceling a draft or approved order created stock, and canceling a delivered (stocked-out) order was impossible while canceling a shipped one returned it only if shipping had removed it | One rule: an order's stock leaves once and comes back only if it left. Whether it is out is read from the stock movements that reference the order (`referenceType` `SaleOrder`), so no schema change |
+| Shipping and canceling left inventory capacity untouched (only stock-out freed it) | Stock leaving frees capacity, stock coming back takes it (refused when the inventory has no room) |
+| A line without an inventory matched any stock of the product (whichever MongoDB returned first) for the check and the stock movement | The line is sold from the inventory holding the most of the product, and that inventory is stored on the line |
+| The stock check counted each line on its own, so two lines of the same product could together exceed the stock | Lines on the same stock are added up |
+| Changing the shipping cost on update left `totalAmount` stale | `totalAmount` is recomputed from the stored lines and shipping cost |
+| Update assigned any body field (`invoiceNumber`, `totalAmount`, `createdBy`, ...) and set any status, skipping the transitions | Only the validated fields; `status` follows the transitions; each line is complete as on create (it replaces the order's lines) |
+| Any signed-in user could create orders for any organization; non-admin lists showed only their first organization | Non-admins create for, and list, read and change, their organizations' orders only (403), as for purchase orders |
+| Status changes on soft-deleted orders were accepted | Soft-deleted orders are 404 |
+| An order created in December was numbered against a month-13 date (the count query failed) | The month range is computed properly (shared `monthlyNumber` helper, now used by purchase orders too) |
+
+Verification: `test/sale-orders.e2e-spec.ts` and the contract test (12 routes).

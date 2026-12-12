@@ -52,6 +52,10 @@
     {
       "module": "inv",
       "path": "/api/v1/stocks/purchase-orders"
+    },
+    {
+      "module": "sales",
+      "path": "/api/v1/sale-orders"
     }
   ]
 }
