@@ -20,6 +20,10 @@
     {
       "module": "accounting",
       "path": "/api/v1/journal-entries"
+    },
+    {
+      "module": "accounting",
+      "path": "/api/v1/payrolls"
     }
   ]
 }

@@ -578,3 +578,25 @@ Fixed (behaviour changes):
 | Posting saved the status and each balance separately: two concurrent posts could both apply the balances, and a failure part-way left balances half moved | One transaction with the entry and its accounts locked |
 
 Verification: `test/journal-entries.e2e-spec.ts` and the contract test (6 routes).
+
+## accounting: payrolls
+
+Routes: `GET /api/v1/payrolls`, `PATCH /api/v1/payrolls/:payrollId`, `POST /api/v1/payrolls/pay/:payrollId` and `GET /api/v1/payrolls/employee/:employeeId` (`src/modules/accounting/payrolls`), admin and CEO only. Payrolls are still opened and accrued by attendance through `PayrollLedger` (ported earlier).
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and the `sanitizePayroll` shape; lists populate the employee and creator (`{ _id, name, email }`). The employee history answers `employeeId`, `payrolls`, `summary` and `paginationResult` (first page).
+- Update writes bonus, deduction, overtime, salary, status, payment method and payment date, refuses paid payrolls (`🛑 Cannot update paid payroll`), and recomputes `total = salary + bonus + overtime − deduction`, month and year, as the save hook did.
+- Paying needs the `cash/bank` and `HR Salaries` accounts (`🛑 Required accounting accounts not found`, 404) and a payroll journal (`🛑 Payroll journal not found`, 404); it writes a posted entry (`PAY-<timestamp>`, credit `cash/bank`, debit `HR Salaries`, the legacy descriptions), moves both balances, and marks the payroll paid with today's date and the method given (default `bank_transfer`). `🛑 Payroll has already been paid` (400).
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Paying answered 500 every time (the response used `sanitizeJournalEntry`, which the service never imported) after having written the entry, the balances and the paid status | 200 with `{ payroll, journalEntry }` |
+| Paying looked only for a journal of type `payroll/payment`, which the journal validator does not allow creating, so payment was impossible without a database edit | `payroll/payment` first, else the creatable `payroll` type |
+| The entry, the balances and the payroll were saved one by one: concurrent payments could pay twice, a failure part-way left money moved for an unpaid payroll | One transaction with the payroll and both accounts locked |
+| Update was unvalidated: any status (including `paid`, skipping the payment and its entry), negative amounts, and a negative total failed in the model with a server error | Validated as the model and create validator did; status `draft`, `pending` or `cancelled` only (paying goes through its route); a negative total is 400 `Total cannot be negative` |
+| A cancelled payroll could be paid | 400 `🛑 Cannot pay a cancelled payroll` |
+
+Verification: `test/payrolls.e2e-spec.ts` and the contract test (4 routes).

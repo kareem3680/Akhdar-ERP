@@ -18,6 +18,9 @@ import { JournalsRepository } from './journals/journals.repository.js';
 import { JournalsService } from './journals/journals.service.js';
 import { PayrollLedger } from './payrolls/payroll-ledger.js';
 import { Payroll } from './payrolls/payroll.entity.js';
+import { PayrollsController } from './payrolls/payrolls.controller.js';
+import { PayrollsRepository } from './payrolls/payrolls.repository.js';
+import { PayrollsService } from './payrolls/payrolls.service.js';
 import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
 
 @Module({
@@ -36,6 +39,7 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
     AccountsController,
     JournalEntriesController,
     JournalsController,
+    PayrollsController,
   ],
   providers: [
     AccountsRepository,
@@ -47,6 +51,8 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
     JournalsService,
     PayrollLedger,
     PayrollScheduler,
+    PayrollsRepository,
+    PayrollsService,
   ],
   exports: [PayrollLedger, JournalPoster],
 })
