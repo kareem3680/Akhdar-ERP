@@ -623,3 +623,28 @@ Fixed (behaviour changes):
 | Approval wrote the installments, entry, balances and status one by one: two concurrent approvals doubled the installments, a failure part-way left a half-approved loan | One transaction with the loan and accounts locked |
 
 Verification: `test/loans.e2e-spec.ts` and the contract test (7 routes).
+
+## accounting: loan installments and the loan jobs
+
+Routes: `GET /api/v1/loan-installments`, `GET /api/v1/loan-installments/overdue`, `GET|DELETE /api/v1/loan-installments/:installmentId` and `POST /api/v1/loan-installments/pay/:installmentId` (`src/modules/accounting/loan-installments`), admin and CEO only. Jobs: `LoanScheduler` (`src/modules/accounting/loans/loan.scheduler.ts`) on `@nestjs/schedule`, with the legacy `node-cron` timings.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and validation messages, and the `sanitizeLoanInstallment` shape: a pending installment past due reads `overdue` with `daysOverdue`, otherwise `daysUntilDue` (both rounded up, as legacy did).
+- Filters `loanId`, `status`, and `from`/`to` on the due date; the overdue list (pending or overdue, due before now) with `totalOverdue` for the page.
+- Paying marks the installment paid (date given or now, method, notes), reduces the loan's balance (floored at 0) and completes the loan when nothing remains, and writes the posted `loan/payment` entry (`INST-<id>`, debit `cash/bank`, credit `Loan Payable`) subtracting the amount from both balances when that journal and those accounts exist; it answers `{ installment, loan, journalEntryCreated }`. `🛑 Installment has already been paid`, `🛑 Cannot delete paid installment` (400), `🛑 No installment found with ID: …` (404).
+- Jobs: daily at 00:00 pending installments past due become overdue; on the 1st at 00:00 active loans with an installment overdue for more than 30 days become defaulted; daily at 09:00 installments due within three days are counted and logged (legacy only logged them; no notification channel exists). Each job is a conditional bulk update or a read, so running on several instances is safe.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Every route answering an installment failed with a server error (the sanitizer calls the undefined `formatDate`), paying included, after its writes | They answer the documented shape |
+| Paying wrote the installment, the loan, the entry and the balances one by one: concurrent payments of the same installment could both reduce the loan, a failure part-way left them disagreeing | One transaction with the installment, loan and accounts locked |
+| A cancelled installment could be paid | 400 `🛑 Cannot pay a cancelled installment` |
+| A paid installment could be deleted between the check and the delete | The delete is conditional on the installment not being paid |
+| The `from`/`to` filters also bounded the creation date (the shared list helper reads them) | They bound the due date only |
+
+The accounting direction of the payment entry is kept as legacy wrote it; see the judgement call under accounting: loans.
+
+Verification: `test/loan-installments.e2e-spec.ts` (including the jobs) and the contract test (5 routes).

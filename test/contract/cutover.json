@@ -28,6 +28,10 @@
     {
       "module": "accounting",
       "path": "/api/v1/loans"
+    },
+    {
+      "module": "accounting",
+      "path": "/api/v1/loan-installments"
     }
   ]
 }
