@@ -401,3 +401,24 @@ Fixed (behaviour changes):
 Shared change: `pickFields` (the legacy `fields=` selection) now also keeps `_id`, which MongoDB always selected, so lists of raw documents keep their id.
 
 Verification: `test/purchase-invoices.e2e-spec.ts` and the contract test (5 routes).
+
+## purchase: purchase invoice payments
+
+Routes: `POST /api/v1/purchase-invoice-payments/pay/:invoiceId`, `GET /api/v1/purchase-invoice-payments/:invoiceId` and `GET /api/v1/purchase-invoice-payments/stats/:invoiceId` (`src/modules/purchase/purchase-invoice-payments`), admin and CEO only. With this, the purchase module is cut over.
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and validation messages (amounts of at least 1). The payment is answered as its raw document (D22); the list populates the supplier and the invoice (with its supplier's name); the statistics keep their fields.
+- A payment is taken from the balance the invoice's latest payment left (its total before the first); more than that is refused. The invoice becomes `paid` once less than one unit remains (legacy `Math.floor`), `partial` otherwise. Method defaults to cash, notes to an empty string.
+- Each payment writes the entry in the `invoice/payment` journal (debit `supplier (AP)`, credit `cash/bank`) when they exist, without undoing the payment if it cannot.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Concurrent payments read the same latest balance and could together pay more than the invoice | The invoice is locked while a payment is recorded |
+| Paying the balance as shown could be refused: binary rounding left it a hair below the amount (an invoice of 102.6 less 50 leaves 52.599999999999994, so paying 52.6 "exceeded" it) | Differences below one millionth are tolerated and the balance floors at 0 |
+| The payment and the invoice status were saved separately | One transaction |
+| A CEO could pay and read the payments of every organization's invoices | Non-admins only those of their organizations (403), as for invoices |
+
+Verification: `test/purchase-invoice-payments.e2e-spec.ts` (including the concurrency and rounding cases) and the contract test (3 routes).

@@ -10,6 +10,10 @@ import { OrganizationMembership } from '../organization/organizations/organizati
 import { Organization } from '../organization/organizations/organization.entity.js';
 import { UserOrganization } from '../organization/organizations/user-organization.entity.js';
 import { Product } from '../product/products/product.entity.js';
+import { PurchaseInvoicePayment } from './purchase-invoice-payments/purchase-invoice-payment.entity.js';
+import { PurchaseInvoicePaymentsController } from './purchase-invoice-payments/purchase-invoice-payments.controller.js';
+import { PurchaseInvoicePaymentsRepository } from './purchase-invoice-payments/purchase-invoice-payments.repository.js';
+import { PurchaseInvoicePaymentsService } from './purchase-invoice-payments/purchase-invoice-payments.service.js';
 import { PurchaseInvoiceItem } from './purchase-invoices/purchase-invoice-item.entity.js';
 import { PurchaseInvoice } from './purchase-invoices/purchase-invoice.entity.js';
 import { PurchaseInvoicesController } from './purchase-invoices/purchase-invoices.controller.js';
@@ -31,6 +35,7 @@ import { StockInService } from './stock-in/stock-in.service.js';
       PurchaseOrder,
       PurchaseInvoice,
       PurchaseInvoiceItem,
+      PurchaseInvoicePayment,
       PurchaseOrderItem,
       Supplier,
       Organization,
@@ -42,12 +47,15 @@ import { StockInService } from './stock-in/stock-in.service.js';
     ]),
   ],
   controllers: [
+    PurchaseInvoicePaymentsController,
     PurchaseInvoicesController,
     PurchaseOrdersController,
     StockInController,
   ],
   providers: [
     OrganizationMembership,
+    PurchaseInvoicePaymentsRepository,
+    PurchaseInvoicePaymentsService,
     PurchaseInvoicesRepository,
     PurchaseInvoicesService,
     PurchaseOrdersRepository,

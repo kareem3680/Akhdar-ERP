@@ -1,5 +1,5 @@
 {
-  "modules": ["identity", "customer", "product"],
+  "modules": ["identity", "customer", "product", "purchase"],
   "features": [
     {
       "module": "organization",
@@ -50,16 +50,8 @@
       "path": "/api/v1/stock-transfers"
     },
     {
-      "module": "purchase",
-      "path": "/api/v1/purchase-orders"
-    },
-    {
       "module": "inv",
       "path": "/api/v1/stocks/purchase-orders"
-    },
-    {
-      "module": "purchase",
-      "path": "/api/v1/purchase-invoices"
     }
   ]
 }
