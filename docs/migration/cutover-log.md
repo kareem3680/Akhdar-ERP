@@ -500,3 +500,22 @@ Fixed (behaviour changes):
 | Invoice, order status and payment were separate writes | One transaction each |
 
 Verification: `test/sale-invoices.e2e-spec.ts` and the contract test (6 routes).
+
+## sales: sale orders in trip
+
+Routes: `GET /api/v1/sale-orders-in-trip`, `POST /api/v1/sale-orders-in-trip/:tripId` and `GET /api/v1/sale-orders-in-trip/sale/:id` (`src/modules/sales/sale-orders-in-trip`), admin and CEO only. With this the sales module is cut over (`test/contract/cutover.json` lists `sales` as a whole module).
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and validation messages: `🛑 No completed trip found` (404) unless the trip is `completed`, `🛑 Product data is incomplete` for a good with no units or price, `🛑 No document for this ID: …` (404).
+- Each good's total is `wholesalePrice × unit − discount %`; the code defaults to `PROD-<timestamp>`, the order date to now; the order number is random below 99999 (legacy drew it so and no consumer relies on its uniqueness); the order's total is added to the trip's `sales`. The record stores no trip, as the legacy collection did not.
+- The response is the legacy shape: ids after a write, the populated customer and products (raw documents, D22) on reads.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Unknown customers or products were stored as dangling references | 400 field errors `Customer not found`, `Product not found` |
+| The trip's sales total and the order were saved separately, and two concurrent orders could each add to the same stale total | One transaction with the trip locked |
+
+Verification: `test/sale-orders-in-trip.e2e-spec.ts` and the contract test (3 routes).
