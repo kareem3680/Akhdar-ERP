@@ -6,6 +6,7 @@ import { Inventory } from '../inventory/inventories/inventory.entity.js';
 import { StockTransaction } from '../inventory/stocks/stock-transaction.entity.js';
 import { Stock } from '../inventory/stocks/stock.entity.js';
 import { Supplier } from '../inventory/suppliers/supplier.entity.js';
+import { OrganizationMembership } from '../organization/organizations/organization-membership.js';
 import { Organization } from '../organization/organizations/organization.entity.js';
 import { UserOrganization } from '../organization/organizations/user-organization.entity.js';
 import { Product } from '../product/products/product.entity.js';
@@ -34,6 +35,11 @@ import { StockInService } from './stock-in/stock-in.service.js';
     ]),
   ],
   controllers: [PurchaseOrdersController, StockInController],
-  providers: [PurchaseOrdersRepository, PurchaseOrdersService, StockInService],
+  providers: [
+    OrganizationMembership,
+    PurchaseOrdersRepository,
+    PurchaseOrdersService,
+    StockInService,
+  ],
 })
 export class PurchaseModule {}

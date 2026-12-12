@@ -19,7 +19,6 @@ import { moveStock } from '../../inventory/stocks/stock-movements.js';
 import type { Stock } from '../../inventory/stocks/stock.entity.js';
 import { Supplier } from '../../inventory/suppliers/supplier.entity.js';
 import { Organization } from '../../organization/organizations/organization.entity.js';
-import { UserOrganization } from '../../organization/organizations/user-organization.entity.js';
 import { Product } from '../../product/products/product.entity.js';
 import { PurchaseOrderItem } from './purchase-order-item.entity.js';
 import {
@@ -102,15 +101,8 @@ export class PurchaseOrdersRepository {
   constructor(
     @InjectRepository(PurchaseOrder)
     private readonly orders: Repository<PurchaseOrder>,
-    @InjectRepository(UserOrganization)
-    private readonly members: Repository<UserOrganization>,
     private readonly dataSource: DataSource,
   ) {}
-
-  async organizationIdsOf(userId: string): Promise<string[]> {
-    const links = await this.members.findBy({ userId });
-    return links.map(({ organizationId }) => organizationId);
-  }
 
   supplierExists(id: string): Promise<boolean> {
     return this.dataSource.getRepository(Supplier).existsBy({ id });

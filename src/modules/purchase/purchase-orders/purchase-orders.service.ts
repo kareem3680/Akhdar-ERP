@@ -6,6 +6,7 @@ import {
 } from '../../../common/exceptions/legacy-validation.exception.js';
 import { pickFields, type RawQuery } from '../../../common/query/list-query.js';
 import type { User } from '../../identity/users/user.entity.js';
+import { OrganizationMembership } from '../../organization/organizations/organization-membership.js';
 import type { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto.js';
 import type { PurchaseOrderLineDto } from './dto/purchase-order-fields.js';
 import type { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto.js';
@@ -116,18 +117,18 @@ function capacityError(name: string, capacity: number, requested: number) {
 
 @Injectable()
 export class PurchaseOrdersService {
-  constructor(private readonly orders: PurchaseOrdersRepository) {}
+  constructor(
+    private readonly orders: PurchaseOrdersRepository,
+    private readonly membership: OrganizationMembership,
+  ) {}
 
   async create(dto: CreatePurchaseOrderDto, user: User) {
     await this.checkReferences(dto);
-    if (user.role !== 'admin') {
-      const organizations = await this.orders.organizationIdsOf(user.id);
-      if (!organizations.includes(dto.organizationId)) {
-        throw new ApiError(
-          'Unauthorized to create a purchase order for this organization',
-          HttpStatus.FORBIDDEN,
-        );
-      }
+    if (!(await this.membership.canAct(user, dto.organizationId))) {
+      throw new ApiError(
+        'Unauthorized to create a purchase order for this organization',
+        HttpStatus.FORBIDDEN,
+      );
     }
     const lines = await this.lines(dto.products);
     const order = await this.orders.create(
@@ -149,10 +150,7 @@ export class PurchaseOrdersService {
   async list(query: RawQuery, user: User, status?: PurchaseOrderStatus) {
     const page = await this.orders.page(query, {
       status,
-      organizationIds:
-        user.role === 'admin'
-          ? undefined
-          : await this.orders.organizationIdsOf(user.id),
+      organizationIds: (await this.membership.scopeOf(user)) ?? undefined,
       relations: status ? STATUS_LIST_RELATIONS : LIST_RELATIONS,
     });
     return {
@@ -255,11 +253,8 @@ export class PurchaseOrdersService {
   ): Promise<PurchaseOrder> {
     const order = await this.orders.findActive(id, relations);
     if (!order) throw new ApiError(NOT_FOUND, HttpStatus.NOT_FOUND);
-    if (user.role !== 'admin') {
-      const organizations = await this.orders.organizationIdsOf(user.id);
-      if (!organizations.includes(order.organizationId)) {
-        throw forbidden(action);
-      }
+    if (!(await this.membership.canAct(user, order.organizationId))) {
+      throw forbidden(action);
     }
     return order;
   }

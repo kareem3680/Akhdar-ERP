@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ApiError } from '../../../common/exceptions/api-error.js';
 import { JournalPoster } from '../../accounting/journal-entries/journal-poster.js';
 import type { User } from '../../identity/users/user.entity.js';
+import { OrganizationMembership } from '../../organization/organizations/organization-membership.js';
 import { toStockResponse } from '../../inventory/stocks/stock.response.js';
 import type { PurchaseOrderItem } from '../purchase-orders/purchase-order-item.entity.js';
 import { toPurchaseOrderResponse } from '../purchase-orders/purchase-order.response.js';
@@ -43,6 +44,7 @@ export class StockInService {
   constructor(
     private readonly orders: PurchaseOrdersRepository,
     private readonly journal: JournalPoster,
+    private readonly membership: OrganizationMembership,
   ) {}
 
   async stockIn(orderId: string, dto: StockInDto, user: User) {
@@ -52,14 +54,11 @@ export class StockInService {
     );
     const order = await this.orders.findActive(orderId);
     if (!order) throw notFound;
-    if (user.role !== 'admin') {
-      const organizations = await this.orders.organizationIdsOf(user.id);
-      if (!organizations.includes(order.organizationId)) {
-        throw new ApiError(
-          'Unauthorized to deliver this purchase order',
-          HttpStatus.FORBIDDEN,
-        );
-      }
+    if (!(await this.membership.canAct(user, order.organizationId))) {
+      throw new ApiError(
+        'Unauthorized to deliver this purchase order',
+        HttpStatus.FORBIDDEN,
+      );
     }
     if (!RECEIVABLE.includes(order.status)) throw statusError(order.status);
 
