@@ -32,6 +32,10 @@
     {
       "module": "accounting",
       "path": "/api/v1/loan-installments"
+    },
+    {
+      "module": "accounting",
+      "path": "/api/v1/trips"
     }
   ]
 }

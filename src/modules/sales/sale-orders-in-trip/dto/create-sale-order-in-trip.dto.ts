@@ -6,34 +6,14 @@ import {
   IsMongoId,
   IsNotEmpty,
   IsString,
-  ValidateBy,
   ValidateNested,
 } from 'class-validator';
 import {
   IsLegacyFloat,
+  IsNumeric,
   OptionalField,
   ToNumber,
 } from '../../../../common/validation/legacy-validators.js';
-
-/** express-validator `isNumeric()`: a number, or a string of one. */
-const IsNumeric = (message: string) =>
-  ValidateBy(
-    {
-      name: 'isNumeric',
-      validator: {
-        validate: (value) =>
-          (typeof value === 'number' && Number.isFinite(value)) ||
-          (typeof value === 'string' && new IsNumberStringCheck().check(value)),
-      },
-    },
-    { message },
-  );
-
-class IsNumberStringCheck {
-  check(value: string): boolean {
-    return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value);
-  }
-}
 
 export class TripGoodDto {
   @IsNotEmpty({ message: 'Product is required' })

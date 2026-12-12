@@ -101,3 +101,17 @@ export function IsLegacyFloat(
     validate(target, key);
   };
 }
+
+/** express-validator's `isNumeric()`: a number, or a string of one. */
+export const IsNumeric = (message: string): PropertyDecorator =>
+  ValidateBy(
+    {
+      name: 'isNumeric',
+      validator: {
+        validate: (value) =>
+          (typeof value === 'number' && Number.isFinite(value)) ||
+          (typeof value === 'string' && /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value)),
+      },
+    },
+    { message },
+  );

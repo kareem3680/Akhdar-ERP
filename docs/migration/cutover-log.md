@@ -648,3 +648,31 @@ Fixed (behaviour changes):
 The accounting direction of the payment entry is kept as legacy wrote it; see the judgement call under accounting: loans.
 
 Verification: `test/loan-installments.e2e-spec.ts` (including the jobs) and the contract test (5 routes).
+
+## accounting: trips
+
+Routes: `POST|GET /api/v1/trips`, `GET|PATCH|DELETE /api/v1/trips/:id` and `PATCH /api/v1/trips/complete/:id` (`src/modules/accounting/trips`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and validation messages. `🛑 No document for this ID: …` (404) on read and update, `🛑 No trip found with ID: …` (404) on delete and complete, `🛑 Trip is already completed` (400).
+- The `sanitizeTrip` fields. Writes answer the representative, car and product ids. Reads answer them populated as legacy selected them; only the fields that exist are kept, so the representative is `{ _id, region }` (it has no name, phone or email).
+- Each product's total is quantity × price, and the trip's `totalProductsValue` is their sum. `loadedAt` is set when a trip is created with products. The trip number is random below 99999, as with the sale orders in trip.
+- The list adds the car's `inventorySummary`, `inventory` and `capacityUsage`. The single read adds `inventory` (`transferredProducts`, `itemsByStatus`, `categoryStats`, `statistics`) and `capacityInfo`. Both are built from what the car holds (units > 0), sorted by product name. `totalCostValue` stays 0 (products have no cost price), and the legacy-only `productsStats` never reached a response (the sanitizer dropped it).
+- Completing sets `completedAt` and, when given, `expenseses`, and turns pending and loaded products into sold.
+
+Fixed (behaviour changes) and judgement calls:
+
+| Legacy | Now |
+| --- | --- |
+| A product line without a price passed the route and then failed the schema with a server error | Field error `Price is required` |
+| Updating a line to 0 units passed the route (`isInt({ min: 0 })`) and then failed the schema (`min: 1`) with a server error | Field error `Quantity must be at least 1` |
+| Update assigned any field sent (`tripNumber`, `totalProductsValue`, `completedAt`, ...) | Only the validated fields. `representative`, `car` and `date` are accepted and validated as on create; `returnedQuantity` and `notes` on product lines are validated |
+| Unknown representative, car or product ids were stored | Field errors `Representative not found`, `Mobile stock not found`, `Product not found` |
+| Driver and location could be any non-empty value | They must be strings (they are stored as text) |
+| Delete looked for sale orders in trip by a `trip` field their schema does not have; Mongoose 8 does not filter on undeclared fields, so the check never matched and deletes always went ahead | Kept as the effective behaviour: nothing links a sale order in trip to its trip, so there is nothing to guard. The trip's products are deleted with it |
+| `transferHistory` matched movements whose `referenceType` is `transfer`, but transfers are recorded as type `transfer` with reference type `StockTransfer`, so it was always empty | The car's five latest movements of type `transfer` |
+| The single read assigned the inventory to a populated Mongoose path; whether it survived the cast is unclear | It is answered, as the code computed it to be |
+| Update, complete and their product changes were separate writes | One transaction each, with the trip locked; completing twice at once completes it once |
+
+Verification: `test/trips.e2e-spec.ts` and the contract test (6 routes).

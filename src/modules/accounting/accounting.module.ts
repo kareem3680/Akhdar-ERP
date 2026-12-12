@@ -31,6 +31,10 @@ import { PayrollsController } from './payrolls/payrolls.controller.js';
 import { PayrollsRepository } from './payrolls/payrolls.repository.js';
 import { PayrollsService } from './payrolls/payrolls.service.js';
 import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
+import { Trip } from './trips/trip.entity.js';
+import { TripsController } from './trips/trips.controller.js';
+import { TripsRepository } from './trips/trips.repository.js';
+import { TripsService } from './trips/trips.service.js';
 
 @Module({
   imports: [
@@ -44,6 +48,7 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
       JournalEntryLine,
       Loan,
       LoanInstallment,
+      Trip,
     ]),
   ],
   controllers: [
@@ -53,6 +58,7 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
     LoanInstallmentsController,
     LoansController,
     PayrollsController,
+    TripsController,
   ],
   providers: [
     AccountsRepository,
@@ -71,6 +77,8 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
     PayrollScheduler,
     PayrollsRepository,
     PayrollsService,
+    TripsRepository,
+    TripsService,
   ],
   exports: [PayrollLedger, JournalPoster],
 })
