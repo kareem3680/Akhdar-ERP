@@ -31,6 +31,10 @@ import { PayrollsController } from './payrolls/payrolls.controller.js';
 import { PayrollsRepository } from './payrolls/payrolls.repository.js';
 import { PayrollsService } from './payrolls/payrolls.service.js';
 import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
+import { TripInvoice } from './trip-invoices/trip-invoice.entity.js';
+import { TripInvoicesController } from './trip-invoices/trip-invoices.controller.js';
+import { TripInvoicesRepository } from './trip-invoices/trip-invoices.repository.js';
+import { TripInvoicesService } from './trip-invoices/trip-invoices.service.js';
 import { Trip } from './trips/trip.entity.js';
 import { TripsController } from './trips/trips.controller.js';
 import { TripsRepository } from './trips/trips.repository.js';
@@ -49,6 +53,7 @@ import { TripsService } from './trips/trips.service.js';
       Loan,
       LoanInstallment,
       Trip,
+      TripInvoice,
     ]),
   ],
   controllers: [
@@ -58,6 +63,7 @@ import { TripsService } from './trips/trips.service.js';
     LoanInstallmentsController,
     LoansController,
     PayrollsController,
+    TripInvoicesController,
     TripsController,
   ],
   providers: [
@@ -77,6 +83,8 @@ import { TripsService } from './trips/trips.service.js';
     PayrollScheduler,
     PayrollsRepository,
     PayrollsService,
+    TripInvoicesRepository,
+    TripInvoicesService,
     TripsRepository,
     TripsService,
   ],

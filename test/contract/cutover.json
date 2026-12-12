@@ -6,36 +6,8 @@
     "purchase",
     "inv",
     "sales",
-    "organization"
+    "organization",
+    "accounting"
   ],
-  "features": [
-    {
-      "module": "accounting",
-      "path": "/api/v1/accounts"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/journals"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/journal-entries"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/payrolls"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/loans"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/loan-installments"
-    },
-    {
-      "module": "accounting",
-      "path": "/api/v1/trips"
-    }
-  ]
+  "features": []
 }

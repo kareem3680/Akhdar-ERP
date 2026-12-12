@@ -676,3 +676,22 @@ Fixed (behaviour changes) and judgement calls:
 | Update, complete and their product changes were separate writes | One transaction each, with the trip locked; completing twice at once completes it once |
 
 Verification: `test/trips.e2e-spec.ts` and the contract test (6 routes).
+
+## accounting: trip invoices
+
+Routes: `GET /api/v1/trip-invoices` and `POST /api/v1/trip-invoices/:saleOrderId` (`src/modules/accounting/trip-invoices`), admin and CEO only. With this the accounting module is cut over: `test/contract/cutover.json` lists `accounting` as a whole module.
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and validation messages: `🛑 Sale order not found` (404), `🛑 Invoice already exists for this sale order` (400), `Invalid sale order ID format`.
+- The `sanitizeTripInvoice` shape `{ id, saleOrderId }`. The legacy collection kept no timestamps, so there are none. After a write `saleOrderId` is the id. In the list it is the sale order with the fields legacy selected, `{ _id, orderNumber, total, orderDate }`; legacy's nested customer and product populates applied to fields that selection left out, so they never showed.
+- Invoicing writes the draft entry in the `sales` journal when that journal and the `sales-revenue` and `cash/bank` accounts exist: credit revenue and debit cash/bank by the order's total, with the legacy descriptions. If anything is missing, or the write fails, the invoice still stands (`JournalPoster`).
+- The unrouted `getTripInvoiceService` is not ported.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Two simultaneous requests could both pass the "already invoiced" check and invoice the same sale order twice | The sale order is locked while it is checked and invoiced: one invoice, the other request gets the 400 |
+
+Verification: `test/trip-invoices.e2e-spec.ts` (including the concurrent double invoice and the entry) and the contract test, which now covers every accounting route.
