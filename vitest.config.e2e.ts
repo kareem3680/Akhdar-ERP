@@ -9,6 +9,12 @@ export default defineConfig({
     exclude: ['node_modules/**', 'dist/**'],
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    // Measured at the end of the migration (92 / 75 / 96 / 93 %); `npm run test:e2e:cov` fails below.
+    coverage: {
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.spec.ts', 'src/database/**'],
+      thresholds: { statements: 90, branches: 73, functions: 94, lines: 91 },
+    },
     // The e2e suite needs the throwaway database: `npm run db:test:up`.
     env: {
       NODE_ENV: 'test',
