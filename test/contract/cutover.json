@@ -28,6 +28,18 @@
     {
       "module": "inv",
       "path": "/api/v1/inventories"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/stocks/stocks"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/stocks/:inventoryId"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/stocks/:stockId"
     }
   ]
 }

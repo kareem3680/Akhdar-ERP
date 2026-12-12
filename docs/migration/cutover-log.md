@@ -254,3 +254,25 @@ Fixed (behaviour changes):
 Shared fix found here: list filters and sorts on explicit foreign key columns (`?organizationId=`, `?categoryId=`, `?employeeId=`, ...) were ignored, because the column belongs to a relation. Regression test in the products suite.
 
 Verification: `test/inventories.e2e-spec.ts` and the contract test (5 routes).
+
+## inv: stocks
+
+Routes: `POST /api/v1/stocks/:inventoryId`, `GET /api/v1/stocks/stocks/:inventoryId`, `GET /api/v1/stocks/:inventoryId/stocks/:stockId`, `PATCH` and `DELETE /api/v1/stocks/:stockId` (`src/modules/inventory/stocks`), admin and CEO only. Stock-in from a purchase order and stock-out to a sale order come with the purchase and sales modules (they answer with those orders and post journal entries).
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and the `sanitizeStock` shape, with `availableQuantity` (quantity − minimum, at least 0) and the transactions. The single read shows `productId` (`_id`, name, code, wholesalePrice), `inventoryId` (`_id`, name, location) and `lastUpdatedBy` (`_id`, name, email) populated; the list and writes show ids. The single read validates `:inventoryId` but does not use it, as before.
+- An inventory's `capacity` is what is left: adding stock takes the quantity from it, a quantity change takes the difference, deleting gives the quantity back; `🛑 Insufficient capacity. Available: N` when it would go negative.
+- The status follows the quantity on every write (`out-of-stock` at 0, `low-stock` up to the minimum, `overstock` from the maximum); a `status` sent on update is validated and then replaced, as the legacy pre-save hook did.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Capacity was read, checked and saved without a lock; concurrent writes could overdraw it | Inventory and stock rows locked in one transaction with the stock write |
+| Create stored any field sent (`mobileStockId`, `status`, `transactions`, ...) | Only product, quantity, minimum and maximum |
+| An unknown product was stored | `Product not found` field error |
+| Updating the quantity of, or deleting, a mobile-stock stock (no inventory) failed with a server error | Allowed; there is no inventory capacity to adjust |
+| Two simultaneous creates of the same product in an inventory reached the unique index | `🛑 Stock already exists for this product in inventory` |
+
+Verification: `test/stocks.e2e-spec.ts` (including concurrent additions) and the contract test (5 routes).
