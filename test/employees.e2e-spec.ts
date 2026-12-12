@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import request from 'supertest';
+import { PayrollLedger } from '../src/modules/accounting/payrolls/payroll-ledger.js';
 import { Payroll } from '../src/modules/accounting/payrolls/payroll.entity.js';
 import { Employee } from '../src/modules/organization/employees/employee.entity.js';
 import { newObjectId } from '../src/shared/database/object-id.js';
@@ -90,8 +91,29 @@ describe('Employees (e2e)', () => {
         year: now.getFullYear(),
       });
       expect(payrolls[0]?.date).toEqual(
-        new Date(now.getFullYear(), now.getMonth(), 30),
+        new Date(now.getFullYear(), now.getMonth(), 1),
       );
+    });
+
+    it('accrues the first attendance into the opening payroll, not a second one', async () => {
+      const response = await http()
+        .post('/api/v1/employees')
+        .set(as(ceoToken))
+        .send(validBody());
+      expect(response.status).toBe(201);
+      const employee = await testApp.dataSource
+        .getRepository(Employee)
+        .findOneByOrFail({ id: response.body.data.id as string });
+
+      await testApp.dataSource.transaction((manager) =>
+        testApp.app
+          .get(PayrollLedger)
+          .accrue(employee, new Date(), { overtime: 1, deduction: 0 }, manager),
+      );
+
+      const payrolls = await payrollsOf(employee.id);
+      expect(payrolls).toHaveLength(1);
+      expect(payrolls[0]?.overtime).toBeGreaterThan(0);
     });
 
     it('uploads the avatar of a multipart request', async () => {

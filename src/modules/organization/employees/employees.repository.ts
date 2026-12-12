@@ -6,6 +6,7 @@ import {
   type Page,
   type RawQuery,
 } from '../../../common/query/list-query.js';
+import { monthStart } from '../../accounting/payrolls/payroll-ledger.js';
 import { Payroll } from '../../accounting/payrolls/payroll.entity.js';
 import { Department } from '../departments/department.entity.js';
 import { type EmployeeDocument, Employee } from './employee.entity.js';
@@ -58,11 +59,14 @@ export class EmployeesRepository {
     return this.employees.existsBy({ id, active: true });
   }
 
-  /** Inserts the employee and the legacy `pending` payroll dated the 30th of this month. */
+  /**
+   * Inserts the employee and this month's `pending` payroll, keyed by the month's first day
+   * like every other payroll write, so attendance accrues into it instead of opening another.
+   */
   create(employee: Partial<Employee>, now: Date): Promise<Employee> {
     return this.dataSource.transaction(async (manager) => {
       const created = await manager.save(manager.create(Employee, employee));
-      const date = new Date(now.getFullYear(), now.getMonth(), 30);
+      const date = monthStart(now);
       await manager.save(
         manager.create(Payroll, {
           employeeId: created.id,

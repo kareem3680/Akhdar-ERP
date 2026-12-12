@@ -111,7 +111,7 @@ Kept from legacy:
 - Messages, status codes and the `sanitizeAttendance` shape: listed records show their employee's id, name and department id; check-in and check-out show the employee id.
 - Check-in only from 06:00; `late` after 11:59, `present` before. Check-out after at least 4 hours; hours beyond the shift (default 9:00–17:00) are overtime, missing hours a deduction, both priced at salary ÷ (22 × 8) into the month's payroll (opened if missing), whose total is salary + bonus + overtime − deduction.
 - `month` in `/month` is 0-based and defaults to the current month; `presentDays` counts `present` and `checked-out`, not `late`. The list filters `from`/`to` on both `date` and `createdAt`.
-- Any admin or employee may check any record in or out: users and employees are not linked, so there is no ownership to check (open question below).
+- Any admin or employee may check any record in or out: users and employees are not linked, so there is no ownership to check (decision below).
 
 Fixed (behaviour changes):
 
@@ -123,7 +123,7 @@ Fixed (behaviour changes):
 | An invalid `employee`, `from`, `to`, `month` or `year` query value caused a server error | 400 field error |
 | `/month` echoed `year` as a string when it came from the query | A number |
 
-Open question: should an `employee` user only check in or out their own record? That needs a link between users and employees, which the legacy data does not have.
+Decision (ownership of check-in and check-out): kept as legacy, any admin or employee may check any record in or out. Restricting an `employee` to their own record needs a link from the signed-in user to an employee, and there is none: `users` and `employees` are separate collections with no reference between them, and matching them by email would be a guess (employee emails are not required to match an account) that could lock real employees out of attendance. Enforcing it means adding a user reference to employees and backfilling it, which is a schema and data decision for the business, so it is left as a follow-up rather than invented here. The routes stay limited to the admin and employee roles, as before.
 
 Verification: `test/attendance.e2e-spec.ts` (with fixed clocks for the time rules), and the contract test (6 routes).
 
@@ -136,7 +136,7 @@ Kept from legacy:
 - Paths, roles, status codes (delete answers 204), messages, the legacy field errors and the `sanitizeEmployee` shape. The list shows `department` (`_id`, name, code) and `manager` (`_id`, name, email, phone, employeeId); a single read adds the department description and the manager's job title, experience and age; writes show ids.
 - Role rules: an admin assigns admin, employee, manager, CEO or accountant; a CEO assigns employee, manager or accountant; only admins delete or activate admin, CEO and HR employees.
 - Update checks a new `role` but does not store it, as before.
-- The bonus defaults to 5/10/15/20 % of the salary by level of experience. Creating an employee opens the month's payroll (`pending`, dated the 30th of the month, total = salary); deleting deactivates the employee and cancels unpaid payrolls; activating restores them to `pending`.
+- The bonus defaults to 5/10/15/20 % of the salary by level of experience. Creating an employee opens the month's payroll (`pending`, total = salary); deleting deactivates the employee and cancels unpaid payrolls; activating restores them to `pending`.
 - Avatars: images up to 10 MB in the folder `ERP/users`; the old image is deleted after a replacement or a delete. Documents: up to two PDFs of 5 MB in `documents` (`documentsForDriver` is accepted and ignored, as before), shared as readable by anyone with the link.
 
 Fixed (behaviour changes):
@@ -152,8 +152,7 @@ Fixed (behaviour changes):
 | Documents were appended by read-modify-write; concurrent uploads could lose one | Appended in one statement |
 | Emails were normalized by `normalizeEmail` (dots removed from Gmail addresses) | Trimmed and lowercased only |
 | Oversized files answered multer's message through the error middleware | Nest's 413 `File too large` |
-
-Open question: the creation payroll is dated the 30th, which does not exist in February (it rolls over to March, as before).
+| The creation payroll was dated the 30th of the month (in February, early March), while attendance, the monthly job and the unique (employee, date) key all name a month by its first day; the employee's first check-out therefore opened a second payroll for the same month, paying the salary twice (and in February the creation payroll fell into March) | Dated the first day of the month, so attendance accrues into it. Payrolls already dated the 30th in the legacy data are migrated as they are |
 
 Verification: `test/employees.e2e-spec.ts` (Cloudinary and Drive replaced by in-memory fakes), `src/shared/files/files.spec.ts`, and the contract test (8 routes). The real Cloudinary and Drive calls were not exercised: no credentials in this environment.
 
