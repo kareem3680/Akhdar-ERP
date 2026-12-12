@@ -10,6 +10,11 @@ import { OrganizationMembership } from '../organization/organizations/organizati
 import { Organization } from '../organization/organizations/organization.entity.js';
 import { UserOrganization } from '../organization/organizations/user-organization.entity.js';
 import { Product } from '../product/products/product.entity.js';
+import { SaleInvoiceItem } from './sale-invoices/sale-invoice-item.entity.js';
+import { SaleInvoice } from './sale-invoices/sale-invoice.entity.js';
+import { SaleInvoicesController } from './sale-invoices/sale-invoices.controller.js';
+import { SaleInvoicesRepository } from './sale-invoices/sale-invoices.repository.js';
+import { SaleInvoicesService } from './sale-invoices/sale-invoices.service.js';
 import { SaleOrderItem } from './sale-orders/sale-order-item.entity.js';
 import { SaleOrder } from './sale-orders/sale-order.entity.js';
 import { SaleOrdersController } from './sale-orders/sale-orders.controller.js';
@@ -25,6 +30,8 @@ import { StockOutService } from './stock-out/stock-out.service.js';
     TypeOrmModule.forFeature([
       SaleOrder,
       SaleOrderItem,
+      SaleInvoice,
+      SaleInvoiceItem,
       Customer,
       Organization,
       UserOrganization,
@@ -34,9 +41,15 @@ import { StockOutService } from './stock-out/stock-out.service.js';
       StockTransaction,
     ]),
   ],
-  controllers: [SaleOrdersController, StockOutController],
+  controllers: [
+    SaleInvoicesController,
+    SaleOrdersController,
+    StockOutController,
+  ],
   providers: [
     OrganizationMembership,
+    SaleInvoicesRepository,
+    SaleInvoicesService,
     SaleOrdersRepository,
     SaleOrdersService,
     StockOutService,

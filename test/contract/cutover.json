@@ -24,6 +24,10 @@
     {
       "module": "sales",
       "path": "/api/v1/sale-orders"
+    },
+    {
+      "module": "sales",
+      "path": "/api/v1/sale-invoices"
     }
   ]
 }

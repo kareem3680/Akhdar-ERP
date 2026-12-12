@@ -471,3 +471,32 @@ Fixed (behaviour changes):
 | A CEO could stock out every organization's orders | Non-admins only those of their organizations (403 `Unauthorized to deliver this sale order`), as for stock-in |
 
 Verification: `test/stock-out.e2e-spec.ts` and the contract test (1 route; the manifest now lists `inv` as a whole module).
+
+## sales: sale invoices and their payments
+
+Routes: `/api/v1/sale-invoices` (`GET /`, `POST /:saleOrderId`, `GET|PATCH|DELETE /:id`) and `POST /api/v1/sale-invoices/payments/:id` (`src/modules/sales/sale-invoices`). Reads need sign-in only; writes admin and employee; delete admin only.
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages and validation messages, including the parameter errors `Sale order not found` and `Invoice already exists for this sale order` (400, `location: params`). The response is the legacy `sanitizeSaleInvoice` shape with its virtual `status` (`completed`, `in-progress`, `pending`).
+- The invoice takes the order's number, its lines (code, quantity, prices, discount, tax, inventory), the request's notes (empty by default) and due date; the order becomes `invoiced`. Deleting is a soft delete that puts the order back to `pending`, refused for a paid invoice (`Cannot delete paid invoice`).
+- Payments: `Payment amount must be positive`, `Payment amount exceeds amount due`; the invoice becomes `partial`, then `paid`. Payments post no journal entry.
+- `paymentHistory` is always empty: legacy pushed payments into a field its schema did not declare, so Mongoose dropped them and none was ever stored.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Line totals were `quantity × price − discount`, leaving out the tax the line carried, and the shipping cost was not billed: the invoice billed less than the order's `totalAmount` (and the revenue its stock-out posted) | Each line's total from the order (discount and tax) and `totalPayment` = lines + shipping cost, i.e. the order's total |
+| A payment updated `amountPaid` but not `amountDue` (the update skipped the model hook), so later payments were checked against the original total and could overpay | `amountDue` follows every payment and every `amountPaid` update; paying more than is due is refused |
+| A payment amount sent as a string was concatenated (`0 + "50"` = `"050"`); a missing amount stored `NaN` | The amount must be a positive number (strings of digits accepted) |
+| Concurrent payments, or invoicing the same order twice at once, raced | The invoice (payments) or the order (invoicing) is locked |
+| Updating `amountPaid` left `amountDue` and the payment status stale | They are recomputed (`unpaid` at 0, `paid` when nothing is due, `partial` otherwise); more than the total is refused as before |
+| Update assigned any body field (`totalPayment`, `products`, `invoiceNumber`, ...) | Only the validated fields |
+| A deleted invoice still counted as the order's invoice, so the reopened order could never be invoiced again (and its number was taken) | Only active invoices count; a new invoice for the order is numbered `INV-<year>-<n>` (the legacy fallback) when the order's number is taken |
+| A canceled order could be invoiced | 400 `Cannot invoice a sale order with status: canceled` |
+| Soft-deleted invoices could still be read, updated and paid | 404 |
+| Any employee could invoice any organization's order; non-admin lists showed only their first organization | Non-admins only their organizations' (403), as for sale orders |
+| Invoice, order status and payment were separate writes | One transaction each |
+
+Verification: `test/sale-invoices.e2e-spec.ts` and the contract test (6 routes).
