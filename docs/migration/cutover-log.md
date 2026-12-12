@@ -722,3 +722,9 @@ Fixed (behaviour changes) and judgement calls:
 | The accounts were looked up by hard-coded ids | Kept, in one named constant. A database whose accounts have other ids reads 0 for those figures, as legacy did |
 
 Verification: `test/stats.e2e-spec.ts` (figures, snapshot, history filter, validation, roles) and the contract test (2 routes).
+
+## Removing the legacy code
+
+Every legacy route is served by the NestJS app: `test/contract/cutover.json` lists all nine legacy modules, and the contract test checks each of their routes against `test/contract/legacy-routes.json`, which stays as the record of the legacy contract. The legacy jobs run on `@nestjs/schedule` (attendance, payrolls, loans). The log-file cleanup was not ported, because the app writes no log files (`equivalence.md`).
+
+`src/legacy/` is deleted, along with its exclusions from the TypeScript, oxlint and Vitest configurations. Nothing in the NestJS app imported it. The Express, Mongoose and node-cron dependencies had already left `package.json` when the NestJS project was scaffolded, so no dependency changes.

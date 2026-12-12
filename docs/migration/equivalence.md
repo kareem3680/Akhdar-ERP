@@ -43,7 +43,7 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 
 - Requested: legacy keeps serving behind per-module feature flags until parity.
 - Finding: every legacy runtime dependency (express, mongoose, …) was already removed from `package.json` before this work, and legacy and NestJS would write to different databases (MongoDB vs PostgreSQL). Routing some routes to each would split the data of one business across two databases mid-flight.
-- Approach: legacy code stays in `src/legacy/` as the porting reference (not compiled, not linted). The "flag" per module is its registration in `AppModule` plus its entry in `test/contract/cutover.json`; the route contract test checks every route of every cut-over module. Production cutover is one switch after the data migration (`data-migration.md`).
+- Approach: legacy code stayed in `src/legacy/` as the porting reference (not compiled, not linted) until every module was cut over, and was then deleted; `inventory.md` names the commit it was read from. The "flag" per module is its registration in `AppModule` plus its entry in `test/contract/cutover.json`; the route contract test checks every route of every cut-over module. Production cutover is one switch after the data migration (`data-migration.md`).
 
 ### D2. Identifiers keep the ObjectId format
 
