@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountingModule } from '../accounting/accounting.module.js';
+import { TripProduct } from '../accounting/trips/trip-product.entity.js';
+import { Trip } from '../accounting/trips/trip.entity.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { User } from '../identity/users/user.entity.js';
 import { Organization } from '../organization/organizations/organization.entity.js';
@@ -8,6 +11,9 @@ import { InventoriesRepository } from './inventories/inventories.repository.js';
 import { InventoriesService } from './inventories/inventories.service.js';
 import { Inventory } from './inventories/inventory.entity.js';
 import { MobileStock } from './mobile-stocks/mobile-stock.entity.js';
+import { MobileStocksController } from './mobile-stocks/mobile-stocks.controller.js';
+import { MobileStocksRepository } from './mobile-stocks/mobile-stocks.repository.js';
+import { MobileStocksService } from './mobile-stocks/mobile-stocks.service.js';
 import { Product } from '../product/products/product.entity.js';
 import { StockTransaction } from './stocks/stock-transaction.entity.js';
 import { Stock } from './stocks/stock.entity.js';
@@ -23,22 +29,32 @@ import { SuppliersService } from './suppliers/suppliers.service.js';
 @Module({
   imports: [
     IdentityModule,
+    AccountingModule,
     TypeOrmModule.forFeature([
       Inventory,
       MobileStock,
       Product,
       Stock,
       StockTransaction,
+      Trip,
+      TripProduct,
       Supplier,
       SupplierOrganization,
       Organization,
       User,
     ]),
   ],
-  controllers: [InventoriesController, StocksController, SuppliersController],
+  controllers: [
+    InventoriesController,
+    MobileStocksController,
+    StocksController,
+    SuppliersController,
+  ],
   providers: [
     InventoriesRepository,
     InventoriesService,
+    MobileStocksRepository,
+    MobileStocksService,
     StocksRepository,
     StocksService,
     SuppliersRepository,

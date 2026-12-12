@@ -276,3 +276,25 @@ Fixed (behaviour changes):
 | Two simultaneous creates of the same product in an inventory reached the unique index | `🛑 Stock already exists for this product in inventory` |
 
 Verification: `test/stocks.e2e-spec.ts` (including concurrent additions) and the contract test (5 routes).
+
+## inv: mobile stocks
+
+Routes: `/api/v1/mobile-stocks` and `/api/v1/mobile-stocks/:id` (`src/modules/inventory/mobile-stocks`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and shapes. Writes answer the `sanitizeMobileStock` fields; list items add `inventorySummary`, `topProducts` (the three largest holdings) and `capacityUsage`; the single read answers the legacy detailed object (`inventory.items` sorted by product name with their five latest movements, `statistics`, `itemsByStatus`, `capacityInfo`). Only stock with units counts.
+- Creating a mobile stock writes the legacy zero-amount draft entry in the `mobile-stock-transfer` journal (accounts `mobile-stock` and `inventory-stock`) when that journal and those accounts exist; otherwise, or if it fails, the mobile stock is still created (`JournalPoster`, shared with the later stock-in and stock-out).
+- Update refuses a capacity below the units held; delete refuses a mobile stock holding stock or on a trip in progress.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Update assigned any field after validating only `capacity` and `name` | All five fields validated as on create (the capacity may be any number, as before) |
+| The detail showed a minimum quantity of 0 as 10 and a maximum of 0 as 1000 (`||` defaults) | The stored values |
+| Deleting left the mobile stock's empty stock rows pointing at nothing | They are deleted with it |
+| A mobile stock referenced by finished trips could be deleted, leaving the trips pointing at nothing | 409 `STILL_REFERENCED` |
+| The unused data-repair helpers (`checkAndRepairMobileStockData`, `fixMobileStockProductReferences`, never routed) reassigned stock to arbitrary products | Not ported |
+
+Verification: `test/mobile-stocks.e2e-spec.ts` (including the journal entry) and the contract test (5 routes).

@@ -40,6 +40,10 @@
     {
       "module": "inv",
       "path": "/api/v1/stocks/:stockId"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/mobile-stocks"
     }
   ]
 }
