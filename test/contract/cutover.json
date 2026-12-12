@@ -1,25 +1,12 @@
 {
-  "modules": ["identity", "customer", "product", "purchase", "inv", "sales"],
-  "features": [
-    {
-      "module": "organization",
-      "path": "/api/v1/organizations"
-    },
-    {
-      "module": "organization",
-      "path": "/api/v1/departments"
-    },
-    {
-      "module": "organization",
-      "path": "/api/v1/representatives"
-    },
-    {
-      "module": "organization",
-      "path": "/api/v1/attendances"
-    },
-    {
-      "module": "organization",
-      "path": "/api/v1/employees"
-    }
-  ]
+  "modules": [
+    "identity",
+    "customer",
+    "product",
+    "purchase",
+    "inv",
+    "sales",
+    "organization"
+  ],
+  "features": []
 }
