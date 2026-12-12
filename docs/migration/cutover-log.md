@@ -209,3 +209,26 @@ Fixed (behaviour changes):
 Shared fix found here: list filters on a reference by its legacy name (`?category=`, and the employees' `?department=` and `?manager=`) were ignored, because the column is `categoryId`. `findPage` now maps a many-to-one reference name to its column. Regression tests in the products and employees suites.
 
 Verification: `test/products.e2e-spec.ts` and the contract test (11 routes, the whole legacy `product` module).
+
+## inv: suppliers
+
+Routes: `/api/v1/suppliers`, `/api/v1/suppliers/:supplierId`, `/soft-delete/:supplierId`, `/organizations/:organizationId` (list) and `/:supplierId/organizations/:organizationId` (`src/modules/inventory/suppliers`), admin and CEO only. The rest of the legacy `inv` module (inventories, stocks, transfers, mobile stocks) is still to come.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and the `sanitizeSupplier` shape, including `contactInfo` and `organizationsCount`. Lists and the single read show `organizationId` as `{ _id, tradeName }` items and `createdBy` as `{ _id, name, email }`; writes show ids. `createdBy` is the signed-in user.
+- A soft-deleted supplier is invisible to every route. Its email and phone stay reserved: the unique indexes cover all suppliers, as the legacy sparse indexes did (`🛑 Email already exists`, `🛑 Phone number already exists`).
+- `organizationId` on create may be one id or a list; on update it replaces the organizations. `contactPerson` on update replaces the whole contact.
+- Soft delete does not change the status.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Update validated only `status`; other fields were checked by the schema on save, and any field could be set (`createdBy`, `isDeleted`, ...) | Every field validated with the schema's rules, as field errors; only those fields are stored |
+| A duplicate of a soft-deleted supplier's email or phone reached the unique index and failed with a duplicate-key error | The legacy duplicate message (400) |
+| Unknown organization ids were stored | `Organization not found`: a field error in the body, 404 on the link route |
+| An invalid `:organizationId` on the organization list caused a cast error | `Invalid organization ID format` field error |
+| Deleting a supplier used by purchase orders left them dangling | 409 `STILL_REFERENCED` |
+
+Verification: `test/suppliers.e2e-spec.ts` and the contract test (8 routes).

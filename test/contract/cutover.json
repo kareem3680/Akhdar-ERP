@@ -20,6 +20,10 @@
     {
       "module": "organization",
       "path": "/api/v1/employees"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/suppliers"
     }
   ]
 }
