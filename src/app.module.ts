@@ -12,6 +12,7 @@ import { ObserveModule } from './observe.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { CustomerModule } from './modules/customer/customer.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { ProductModule } from './modules/product/product.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { EmailModule } from './shared/email/email.module.js';
 import { FilesModule } from './shared/files/files.module.js';
@@ -48,6 +49,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     IdentityModule,
     OrganizationModule,
     CustomerModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [

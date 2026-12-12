@@ -183,3 +183,29 @@ Order of `organizations`: by organization id, which is creation order for Object
 Shared fix found here: `keyword` search failed with a server error on entities whose text columns have camelCase names (`taxNumber`, and the employees' `jobTitle`, `nationalId`, `workLocation`), because the SQL used the property name. It now uses the column. Regression tests in the customers and employees suites.
 
 Verification: `test/customers.e2e-spec.ts` and the contract test (16 routes, the whole legacy `customer` module).
+
+## product
+
+Routes: `/api/v1/categories` and `/api/v1/products`, with `/api/v1/products/:categoryId/products` (`src/modules/product`). Lists and the products of a category need sign-in; reading one category or product is public, as in legacy; writes are for admins.
+
+Kept from legacy:
+
+- Paths, roles, status codes (deletes answer 204), messages and the `sanitizeCategory` / `sanitizeProduct` shapes. Reads show the product's category populated (`_id`, `category`, `createdAt`, `updatedAt`; no `__v`); writes show its id.
+- Category names are unique and compared exactly (case-sensitive): `🛑 Category already exists`. Product codes are unique: `Product code already exists`.
+- `total` is unit × wholesale price, recomputed on every create and update (the legacy pre-save hook); a `total` sent by the client is ignored.
+- Product images: up to 5 files in `img` (images up to 10 MB), stored in the Cloudinary folder `ERP/products` (D21). On create, `img` URLs in the body are kept when no file is uploaded; on update, only uploaded files replace the images, and the old ones are then deleted.
+- The products of a category are all returned, unpaginated, oldest first; `Category not found` (404) for an unknown category.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Images were uploaded before validation, leaving orphan images on refused requests | Uploaded after validation; removed again if the insert or update fails |
+| Update deleted the old images before saving; a failed save lost them | Old images deleted after a successful update |
+| Update stored any schema field sent (`total`, timestamps, ...) | Only the validated fields |
+| Deleting a category left its products pointing at nothing; deleting a product used by orders or stock left them dangling | 409 `STILL_REFERENCED` |
+| A product whose images could not be deleted was still deleted, and images were deleted before the row | Row deleted first, images afterwards |
+
+Shared fix found here: list filters on a reference by its legacy name (`?category=`, and the employees' `?department=` and `?manager=`) were ignored, because the column is `categoryId`. `findPage` now maps a many-to-one reference name to its column. Regression tests in the products and employees suites.
+
+Verification: `test/products.e2e-spec.ts` and the contract test (11 routes, the whole legacy `product` module).
