@@ -184,6 +184,44 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "updateMyPassword",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{JWT}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"oldPassword1\",\n  \"newPassword\": \"newPassword1\",\n  \"newPasswordConfirm\": \"newPassword1\"\n}"
+            },
+            "url": {
+              "raw": "{{MainHost}}/api/v1/updatePassword",
+              "host": [
+                "{{MainHost}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "updatePassword"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -1522,6 +1560,288 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Organization path",
+          "item": [
+            {
+              "name": "getAllCustomers (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "createCustomer (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ahmed Mohamed\",\n  \"email\": \"ahmed@example.com\",\n  \"phone\": \"+201112223344\",\n  \"currency\": \"EGP\",\n  \"address\": \"123 Main Street, Cairo\",\n  \"country\": \"Egypt\",\n  \"city\": \"Cairo\",\n  \"taxNumber\": \"123-456-789\"\n}"
+                },
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "getSpecificCustomer (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/{{customerId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "updateCustomer (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"+201223334455\",\n  \"address\": \"456 New Street, Alexandria\",\n  \"status\": \"active\"\n}"
+                },
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/{{customerId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "deleteCustomer(Hard) (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/{{customerId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "deleteCustomer(Soft) (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/soft-delete/{{customerId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "soft-delete",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "addOrganizationToCustomer (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/{{customerId}}/organizations/{{organizationId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "{{customerId}}",
+                    "organizations",
+                    "{{organizationId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "removeOrganizationFromCustomer (organization path)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{JWT}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{MainHost}}/api/v1/organizations/{{organizationId}}/customers/{{customerId}}/organizations/{{organizationId}}",
+                  "host": [
+                    "{{MainHost}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "organizations",
+                    "{{organizationId}}",
+                    "customers",
+                    "{{customerId}}",
+                    "organizations",
+                    "{{organizationId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },
@@ -2676,6 +2996,37 @@
               ]
             },
             "description": "Get monthly attendance summary report"
+          },
+          "response": []
+        },
+        {
+          "name": "getAttendanceByDay",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{JWT}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{MainHost}}/api/v1/attendances/day/15",
+              "host": [
+                "{{MainHost}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendances",
+                "day",
+                "15"
+              ]
+            }
           },
           "response": []
         }
@@ -7297,6 +7648,16 @@
           "response": []
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "organizationId",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
     }
   ]
 }
