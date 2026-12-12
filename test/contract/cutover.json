@@ -1,5 +1,5 @@
 {
-  "modules": ["identity", "customer", "product", "purchase"],
+  "modules": ["identity", "customer", "product", "purchase", "inv"],
   "features": [
     {
       "module": "organization",
@@ -20,38 +20,6 @@
     {
       "module": "organization",
       "path": "/api/v1/employees"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/suppliers"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/inventories"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/stocks/stocks"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/stocks/:inventoryId"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/stocks/:stockId"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/mobile-stocks"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/stock-transfers"
-    },
-    {
-      "module": "inv",
-      "path": "/api/v1/stocks/purchase-orders"
     },
     {
       "module": "sales",

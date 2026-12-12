@@ -449,3 +449,25 @@ Fixed (behaviour changes):
 | An order created in December was numbered against a month-13 date (the count query failed) | The month range is computed properly (shared `monthlyNumber` helper, now used by purchase orders too) |
 
 Verification: `test/sale-orders.e2e-spec.ts` and the contract test (12 routes).
+
+## inv: stock out against sale orders
+
+Route: `POST /api/v1/stocks/sale-orders/stock-out/:saleOrderId` (`src/modules/sales/stock-out`, served by the sales module because it moves a sale order), admin and CEO only. With this every `inv` route is served by NestJS and the module is cut over.
+
+Kept from legacy:
+
+- Path, roles, status 200, the response (the sale order) and the messages: `🛑 No sale order found with ID: …` (404), `🛑 Sale order has already been delivered`, `🛑 Stock not found for product: …` (404), `🛑 Insufficient stock for product: …`.
+- Any order not yet delivered can be stocked out (draft, pending, approved, shipped or invoiced) and becomes `delivered`; inventory capacity is freed by what leaves.
+- The `sales` journal entry for the order's total (credit `sales-revenue`, debit `cash/bank`) when the journal and accounts exist, without undoing the stock-out if it cannot be written.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| An order shipped before its stock-out lost its stock twice (once on shipping, once here) | The stock leaves once: what shipping took is not taken again |
+| A canceled order could be stocked out, removing stock and marking it delivered | 400 `🛑 Cannot stock out a sale order with status: canceled` |
+| A line without an inventory matched any stock of the product, and its inventory lookup then crashed (500) | The line's inventory as stored by the order (the fullest one for legacy lines without one) |
+| Stocks, inventories and the order were saved one by one with no transaction or lock: a failure part-way or two concurrent stock-outs left stock removed for an order still open, or removed twice | One transaction with the order, inventories and stocks locked |
+| A CEO could stock out every organization's orders | Non-admins only those of their organizations (403 `Unauthorized to deliver this sale order`), as for stock-in |
+
+Verification: `test/stock-out.e2e-spec.ts` and the contract test (1 route; the manifest now lists `inv` as a whole module).
