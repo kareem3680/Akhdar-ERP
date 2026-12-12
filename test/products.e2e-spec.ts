@@ -308,6 +308,12 @@ describe('Categories and products (e2e)', () => {
         results: 2,
       });
 
+      const byColumn = await http()
+        .get('/api/v1/products')
+        .query({ categoryId: category.id })
+        .set(as(employeeToken));
+      expect(byColumn.body.results).toBe(2);
+
       const byCategory = await http()
         .get(`/api/v1/products/${category.id}/products`)
         .set(as(employeeToken));

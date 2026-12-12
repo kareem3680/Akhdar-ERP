@@ -123,7 +123,8 @@ export async function findPage<T extends ObjectLiteral>(
     metadata.columns
       .filter(
         (column) =>
-          !column.relationMetadata &&
+          // Explicit foreign key columns (`categoryId`) stay; columns a relation generates do not.
+          column.propertyName !== column.relationMetadata?.propertyName &&
           !hidden.has(column.propertyName) &&
           !column.embeddedMetadata,
       )
