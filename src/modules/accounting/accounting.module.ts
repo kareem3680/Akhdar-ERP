@@ -17,6 +17,11 @@ import { JournalsController } from './journals/journals.controller.js';
 import { JournalsRepository } from './journals/journals.repository.js';
 import { JournalsService } from './journals/journals.service.js';
 import { PayrollLedger } from './payrolls/payroll-ledger.js';
+import { LoanInstallment } from './loan-installments/loan-installment.entity.js';
+import { Loan } from './loans/loan.entity.js';
+import { LoansController } from './loans/loans.controller.js';
+import { LoansRepository } from './loans/loans.repository.js';
+import { LoansService } from './loans/loans.service.js';
 import { Payroll } from './payrolls/payroll.entity.js';
 import { PayrollsController } from './payrolls/payrolls.controller.js';
 import { PayrollsRepository } from './payrolls/payrolls.repository.js';
@@ -33,12 +38,15 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
       Journal,
       JournalEntry,
       JournalEntryLine,
+      Loan,
+      LoanInstallment,
     ]),
   ],
   controllers: [
     AccountsController,
     JournalEntriesController,
     JournalsController,
+    LoansController,
     PayrollsController,
   ],
   providers: [
@@ -49,6 +57,8 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
     JournalPoster,
     JournalsRepository,
     JournalsService,
+    LoansRepository,
+    LoansService,
     PayrollLedger,
     PayrollScheduler,
     PayrollsRepository,

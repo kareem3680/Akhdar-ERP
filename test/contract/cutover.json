@@ -24,6 +24,10 @@
     {
       "module": "accounting",
       "path": "/api/v1/payrolls"
+    },
+    {
+      "module": "accounting",
+      "path": "/api/v1/loans"
     }
   ]
 }

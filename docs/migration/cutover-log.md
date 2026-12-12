@@ -600,3 +600,26 @@ Fixed (behaviour changes):
 | A cancelled payroll could be paid | 400 `🛑 Cannot pay a cancelled payroll` |
 
 Verification: `test/payrolls.e2e-spec.ts` and the contract test (4 routes).
+
+## accounting: loans
+
+Routes: `POST|GET /api/v1/loans`, `GET|PATCH|DELETE /api/v1/loans/:loanId`, `POST /api/v1/loans/approve/:loanId` and `GET /api/v1/loans/summary/:loanId` (`src/modules/accounting/loans`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and validation messages. Terms as the save hook computed them: `totalPayable = loanAmount + interest %`, `installmentAmount = totalPayable / installments`, the balance starting at the total.
+- Approval (pending loans only, `🛑 Only pending loans can be approved`) creates one installment a month from the start date, writes the posted `loan` journal entry (`LOAN-<id>`, debit `Loan Payable`, credit `cash/bank`) and adds the total to both balances when that journal and those accounts exist, and activates the loan; it answers `{ loan, installments, journalEntryCreated }` (installments as raw documents, D22).
+- `🛑 No loan found with ID: …` (404), `🛑 No document for this ID: …` on the single read, `🛑 Cannot delete loan with existing installments` (400); the summary's counts and totals; `borrower` and `status` list filters.
+
+Judgement call (kept, not fixed): the approval entry debits `Loan Payable` and credits `cash/bank` yet adds the total to both balances, and an installment payment does the mirror image. The lines and the balance moves disagree with the posting rule of `POST /journal-entries/post` (debit − credit), but which side is wrong depends on whether these loans are money the company borrows or lends, which the code does not settle (the description says "Cash received from bank", the borrower is a user or organization). Both are kept as legacy wrote them; worth a business decision.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Every route answering a loan failed with a server error: `sanitizeLoan` calls `formatDate`, which is defined nowhere, so create, list, read, update, approve and summary answered 500 after their writes | They answer the `sanitizeLoan` shape the code describes (dates as ISO strings) with its `summary`; the single read adds the loan's `installments` |
+| A borrower that does not exist was stored as a dangling reference | 400 field error `Borrower not found` |
+| Update assigned any field: a pending loan could be set `active`, `completed`, ... without installments or its entry; a non-pending loan's terms could be changed (its total moved, its installments and balance did not); a changed term left the balance stale | Pending loans only (`🛑 Can only update pending loans`); terms (validated as on create) recompute the total, installment amount and balance; status `pending` or `rejected` only, approval through its route |
+| Approval wrote the installments, entry, balances and status one by one: two concurrent approvals doubled the installments, a failure part-way left a half-approved loan | One transaction with the loan and accounts locked |
+
+Verification: `test/loans.e2e-spec.ts` and the contract test (7 routes).
