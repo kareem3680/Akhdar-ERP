@@ -695,3 +695,30 @@ Fixed (behaviour changes):
 | Two simultaneous requests could both pass the "already invoiced" check and invoice the same sale order twice | The sale order is locked while it is checked and invoiced: one invoice, the other request gets the 400 |
 
 Verification: `test/trip-invoices.e2e-spec.ts` (including the concurrent double invoice and the entry) and the contract test, which now covers every accounting route.
+
+## stats
+
+Routes: `GET /api/v1/stats` and `GET /api/v1/stats/history` (`src/modules/stats`), admin and CEO only. The stats module is cut over whole.
+
+Kept from legacy:
+
+- Paths, roles, messages and the query validation (`from`, `to`, `type`) on both routes.
+- Every figure is computed as before:
+  - Revenue is the credits, and expenses the debits, of the four production accounts legacy named by id. Migrated rows keep their ids (D2), so those ids still identify them.
+  - The bank figure is the bank account's amount (by id) plus the profit.
+  - Receivables are the unpaid sale invoices' totals.
+  - Payables are the remaining amount of each purchase invoice's latest payment, plus the payrolls not yet paid (see below).
+  - Gross profit is the sale order items' totals minus the sum of the products' wholesale prices.
+  - Monthly sales are the items of orders created in the last 30 days.
+- Legacy's placeholder and growth figures are kept as the dashboard reads them: the percentage strings with their defaults (`+20.1`, `+12.5`, `+8.2`, `-3.4`), `conversionRate`, `avgOrderValue`, `activeSessions: 1429`, and the `recentActivities` times with their placeholders.
+- Every `GET /stats` still stores a snapshot of the eight schema figures. The history answers the snapshots, newest first, filtered by `calculatedAt` only when both `from` and `to` are given. It answers the stored documents with `_id` and no `__v` (D22).
+
+Fixed (behaviour changes) and judgement calls:
+
+| Legacy | Now |
+| --- | --- |
+| Payables added payrolls with status `unpaid`, a status payrolls never have (draft, pending, paid, cancelled), so salaries owed never counted. In PostgreSQL that query would fail, as the status is an enum | Draft and pending payrolls count (paid and cancelled do not). This changes `totalPayable` wherever unpaid payrolls exist |
+| Every figure loaded whole collections into memory and looped over them (one query per purchase invoice for its payments) | SQL sums and counts. The results are the same, except that a sale order item with no total no longer turns the sales figures into `null` (NaN); it counts as 0 |
+| The accounts were looked up by hard-coded ids | Kept, in one named constant. A database whose accounts have other ids reads 0 for those figures, as legacy did |
+
+Verification: `test/stats.e2e-spec.ts` (figures, snapshot, history filter, validation, roles) and the contract test (2 routes).

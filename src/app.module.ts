@@ -17,6 +17,7 @@ import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { PurchaseModule } from './modules/purchase/purchase.module.js';
 import { AccountingModule } from './modules/accounting/accounting.module.js';
 import { SalesModule } from './modules/sales/sales.module.js';
+import { StatsModule } from './modules/stats/stats.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { EmailModule } from './shared/email/email.module.js';
 import { FilesModule } from './shared/files/files.module.js';
@@ -58,6 +59,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     PurchaseModule,
     SalesModule,
     AccountingModule,
+    StatsModule,
   ],
   controllers: [AppController],
   providers: [
