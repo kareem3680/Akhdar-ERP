@@ -244,6 +244,21 @@ describe('Employees (e2e)', () => {
       });
     });
 
+    it('searches camelCase text columns by keyword', async () => {
+      const jobTitle = `Forklift ${randomInt(1e9)}`;
+      const employee = await createEmployee(testApp, departmentId, {
+        jobTitle,
+      });
+      const response = await http()
+        .get('/api/v1/employees')
+        .query({ keyword: jobTitle.toUpperCase() })
+        .set(as(ceoToken));
+      expect(response.status).toBe(200);
+      expect(response.body.data.map((item: { id: string }) => item.id)).toEqual(
+        [employee.id],
+      );
+    });
+
     it('reads one employee with the detailed references', async () => {
       const manager = await createEmployee(testApp, departmentId, {
         birthDate: new Date('1990-01-01'),

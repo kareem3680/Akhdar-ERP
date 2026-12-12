@@ -180,7 +180,7 @@ export async function findPage<T extends ObjectLiteral>(
     if (searchable.length) {
       const pattern = `%${keyword.replace(/[\\%_]/g, (match) => `\\${match}`)}%`;
       qb.andWhere(
-        `(${searchable.map((name) => `${alias}.${name}::text ILIKE :keyword`).join(' OR ')})`,
+        `(${searchable.map((name) => `CAST(${alias}.${name} AS text) ILIKE :keyword`).join(' OR ')})`,
         { keyword: pattern },
       );
     }
