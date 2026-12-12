@@ -108,7 +108,8 @@ function parsePositiveInt(value: unknown, fallback: number): number {
 /**
  * The legacy `ApiFeatures` list behaviour on TypeORM: exact filters, `field[gte|gt|lte|lt]`
  * ranges, `from`/`to` on `createdAt`, case-insensitive `keyword` search, `sort`, and
- * `page`/`limit` pagination. Only real, visible columns can be filtered or sorted on.
+ * `page`/`limit` pagination. Only real, visible columns can be filtered or sorted on; a
+ * reference is also filtered by its legacy name (`category` for `categoryId`).
  */
 export async function findPage<T extends ObjectLiteral>(
   repository: Repository<T>,
@@ -128,6 +129,21 @@ export async function findPage<T extends ObjectLiteral>(
       )
       .map((column) => [column.propertyName, column]),
   );
+  const references = new Map<string, ColumnMetadata>();
+  for (const relation of metadata.manyToOneRelations) {
+    const [join] = relation.joinColumns;
+    const column = metadata.columns.find(
+      (candidate) => candidate.databaseName === join?.databaseName,
+    );
+    if (
+      relation.joinColumns.length === 1 &&
+      column &&
+      !hidden.has(relation.propertyName) &&
+      !hidden.has(column.propertyName)
+    ) {
+      references.set(relation.propertyName, column);
+    }
+  }
 
   const qb = repository.createQueryBuilder(alias);
   for (const relation of options.relations ?? []) {
@@ -144,7 +160,8 @@ export async function findPage<T extends ObjectLiteral>(
     const raw = text(value);
     if (raw === undefined) continue;
     const range = RANGE.exec(key);
-    const column = columns.get(range ? (range[1] as string) : key);
+    const name = range ? (range[1] as string) : key;
+    const column = columns.get(name) ?? references.get(name);
     if (!column) continue;
     const parameter = `filter${index++}`;
     if (range) {

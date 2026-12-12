@@ -259,6 +259,19 @@ describe('Employees (e2e)', () => {
       );
     });
 
+    it('filters by a reference under its legacy name', async () => {
+      const other = await createDepartmentRow(testApp);
+      const employee = await createEmployee(testApp, other.id);
+      const response = await http()
+        .get('/api/v1/employees')
+        .query({ department: other.id })
+        .set(as(ceoToken));
+      expect(response.status).toBe(200);
+      expect(response.body.data.map((item: { id: string }) => item.id)).toEqual(
+        [employee.id],
+      );
+    });
+
     it('reads one employee with the detailed references', async () => {
       const manager = await createEmployee(testApp, departmentId, {
         birthDate: new Date('1990-01-01'),
