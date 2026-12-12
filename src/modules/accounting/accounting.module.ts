@@ -1,7 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { IdentityModule } from '../identity/identity.module.js';
 import { Employee } from '../organization/employees/employee.entity.js';
 import { Account } from './accounts/account.entity.js';
+import { AccountsController } from './accounts/accounts.controller.js';
+import { AccountsRepository } from './accounts/accounts.repository.js';
+import { AccountsService } from './accounts/accounts.service.js';
 import { JournalEntryLine } from './journal-entries/journal-entry-line.entity.js';
 import { JournalEntry } from './journal-entries/journal-entry.entity.js';
 import { JournalPoster } from './journal-entries/journal-poster.js';
@@ -12,6 +16,7 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
 
 @Module({
   imports: [
+    IdentityModule,
     TypeOrmModule.forFeature([
       Payroll,
       Employee,
@@ -21,7 +26,14 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
       JournalEntryLine,
     ]),
   ],
-  providers: [PayrollLedger, PayrollScheduler, JournalPoster],
+  controllers: [AccountsController],
+  providers: [
+    AccountsRepository,
+    AccountsService,
+    JournalPoster,
+    PayrollLedger,
+    PayrollScheduler,
+  ],
   exports: [PayrollLedger, JournalPoster],
 })
 export class AccountingModule {}

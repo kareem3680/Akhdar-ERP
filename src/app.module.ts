@@ -15,6 +15,7 @@ import { IdentityModule } from './modules/identity/identity.module.js';
 import { ProductModule } from './modules/product/product.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { PurchaseModule } from './modules/purchase/purchase.module.js';
+import { AccountingModule } from './modules/accounting/accounting.module.js';
 import { SalesModule } from './modules/sales/sales.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { EmailModule } from './shared/email/email.module.js';
@@ -56,6 +57,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     InventoryModule,
     PurchaseModule,
     SalesModule,
+    AccountingModule,
   ],
   controllers: [AppController],
   providers: [

@@ -519,3 +519,23 @@ Fixed (behaviour changes):
 | The trip's sales total and the order were saved separately, and two concurrent orders could each add to the same stale total | One transaction with the trip locked |
 
 Verification: `test/sale-orders-in-trip.e2e-spec.ts` and the contract test (3 routes).
+
+## accounting: accounts
+
+Routes: `POST|GET /api/v1/accounts`, `DELETE /api/v1/accounts/:accountId`, `GET /api/v1/accounts/journal-entries/:accountId` and `GET /api/v1/accounts/balance/:accountId` (`src/modules/accounting/accounts`), admin and CEO only. The accounting module is now registered in `AppModule` directly.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and validation messages; the `sanitizeAccount` shape, with the parent populated as `{ _id, name, code }` in the list. Lists show active accounts only.
+- `🛑 Account code already exists` (400), `🛑 No account found with ID: …` (404), and `🛑 Cannot delete account with existing journal entries` (400, the legacy answer to deleting an account in use; the foreign key backs it with 409 `STILL_REFERENCED` should a line be written between the check and the delete).
+- The account's journal lines with `totalDebit`, `totalCredit` and `balance = debit − credit`; the balance route adds `lastUpdated`.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Create stored any body field, including `isActive` | The validated fields plus the model's free-text `subtype` and `description`; `isActive` starts true |
+| An unknown `parentAccount` was stored as a dangling reference | 400 field error `Parent account not found` |
+| Two concurrent creates with the same code: the second failed on the unique index with a server error | 400 `🛑 Account code already exists` |
+
+Verification: `test/accounts.e2e-spec.ts` and the contract test (5 routes).

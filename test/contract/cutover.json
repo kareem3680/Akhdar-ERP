@@ -8,5 +8,10 @@
     "sales",
     "organization"
   ],
-  "features": []
+  "features": [
+    {
+      "module": "accounting",
+      "path": "/api/v1/accounts"
+    }
+  ]
 }
