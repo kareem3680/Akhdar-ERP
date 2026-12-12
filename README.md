@@ -33,7 +33,16 @@ The API is a NestJS 12 application in TypeScript (strict, ESM) on PostgreSQL thr
 | `npm run migration:generate` / `migration:run` | TypeORM migrations in `src/database/migrations` (`synchronize` is off)               |
 | `npm run data:migrate`                         | One-off copy of the legacy MongoDB data into PostgreSQL (`docs/migration/schema.md`) |
 
-`.github/workflows/ci.yml` runs the checks, both test suites with coverage, and `npm audit --omit=dev` on every push to `main` and every pull request.
+## Docker
+
+`Dockerfile` builds a production image: a multi-stage build on `node:26-alpine` holding the compiled `dist/` and production dependencies only. It runs as the unprivileged `node` user, with a health check on `/health`. No `.env` goes into the image (`.dockerignore`); pass the configuration as environment variables.
+
+```sh
+docker build -t akhdar-erp .
+docker run -p 8000:8000 --env-file .env akhdar-erp
+```
+
+To apply pending migrations at startup, set `DB_MIGRATIONS_RUN=true` on one instance at a time. Alternatively, run `node node_modules/typeorm/cli.js migration:run -d dist/shared/database/data-source.js` in the container. In production the app needs `MAIL_FROM` and a mail transport (`SMTP_URL` or `BREVO_API_KEY`), or it refuses to start.
 
 ## Migration records
 

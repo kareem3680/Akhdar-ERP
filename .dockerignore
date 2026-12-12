@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+node_modules
+dist
+coverage
+test
+docs
+*.tsbuildinfo
+*.postman_collection.json
