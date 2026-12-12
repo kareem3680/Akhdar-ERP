@@ -10,6 +10,9 @@ import { JournalEntryLine } from './journal-entries/journal-entry-line.entity.js
 import { JournalEntry } from './journal-entries/journal-entry.entity.js';
 import { JournalPoster } from './journal-entries/journal-poster.js';
 import { Journal } from './journals/journal.entity.js';
+import { JournalsController } from './journals/journals.controller.js';
+import { JournalsRepository } from './journals/journals.repository.js';
+import { JournalsService } from './journals/journals.service.js';
 import { PayrollLedger } from './payrolls/payroll-ledger.js';
 import { Payroll } from './payrolls/payroll.entity.js';
 import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
@@ -26,11 +29,13 @@ import { PayrollScheduler } from './payrolls/payroll.scheduler.js';
       JournalEntryLine,
     ]),
   ],
-  controllers: [AccountsController],
+  controllers: [AccountsController, JournalsController],
   providers: [
     AccountsRepository,
     AccountsService,
     JournalPoster,
+    JournalsRepository,
+    JournalsService,
     PayrollLedger,
     PayrollScheduler,
   ],

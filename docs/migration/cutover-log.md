@@ -539,3 +539,21 @@ Fixed (behaviour changes):
 | Two concurrent creates with the same code: the second failed on the unique index with a server error | 400 `🛑 Account code already exists` |
 
 Verification: `test/accounts.e2e-spec.ts` and the contract test (5 routes).
+
+## accounting: journals
+
+Routes: `POST|GET /api/v1/journals`, `DELETE /api/v1/journals/:journalId` and `GET /api/v1/journals/entries/:journalId` (`src/modules/accounting/journals`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages, validation messages and the `sanitizeJournal` shape. The journal's entries come in the `sanitizeJournalEntry` shape (with `totalDebit` and `totalCredit`, each line's account as `{ _id, name, code }`), first page only, as legacy listed them.
+- `🛑 Journal code already exists` (400), `🛑 No journal found with ID: …` (404), `🛑 Cannot delete journal with existing entries` (400; the foreign key backs it with 409).
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Create stored any body field (`createdAt`, ...) | `name`, `journalType` and `code` only |
+| Two concurrent creates with the same code: the second failed on the unique index with a server error | 400 `🛑 Journal code already exists` |
+
+Verification: `test/journals.e2e-spec.ts` and the contract test (4 routes).

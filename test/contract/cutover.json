@@ -12,6 +12,10 @@
     {
       "module": "accounting",
       "path": "/api/v1/accounts"
+    },
+    {
+      "module": "accounting",
+      "path": "/api/v1/journals"
     }
   ]
 }
