@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Department } from '../../src/modules/organization/departments/department.entity.js';
 import { Employee } from '../../src/modules/organization/employees/employee.entity.js';
+import { Organization } from '../../src/modules/organization/organizations/organization.entity.js';
 import type { TestApp } from './test-app.js';
 
 /** Inserts a department directly, with a unique letters-only name. */
@@ -36,6 +37,24 @@ export async function createEmployee(
       salary: 17600,
       employmentDate: new Date('2020-01-01'),
       ...overrides,
+    }),
+  );
+}
+
+/** Inserts an organization owned by the user directly. */
+export async function createOrganizationRow(
+  testApp: TestApp,
+  userId: string,
+): Promise<Organization> {
+  const organizations = testApp.dataSource.getRepository(Organization);
+  const tag = randomBytes(6).toString('hex');
+  return organizations.save(
+    organizations.create({
+      tradeName: `Org ${tag}`,
+      address: 'Mansoura, Egypt',
+      country: 'Egypt',
+      email: `org-${tag}@example.com`,
+      userId,
     }),
   );
 }

@@ -156,3 +156,30 @@ Fixed (behaviour changes):
 Open question: the creation payroll is dated the 30th, which does not exist in February (it rolls over to March, as before).
 
 Verification: `test/employees.e2e-spec.ts` (Cloudinary and Drive replaced by in-memory fakes), `src/shared/files/files.spec.ts`, and the contract test (8 routes). The real Cloudinary and Drive calls were not exercised: no credentials in this environment.
+
+## customer
+
+Routes: `/api/v1/customers` and the same router under `/api/v1/organizations/:organizationId/customers` (`src/modules/customer`): list and read for any signed-in user; create, update, soft delete and the organization links for admin and employee; permanent delete for admin. Under an organization, only list and create use the parent organization (list filters on it, create links the customer to it alone); the other routes ignore it, and on `/:customerId/organizations/:organizationId` the inner organization wins, as Express merged params did.
+
+Kept from legacy:
+
+- Paths, roles, status codes (permanent delete answers 204), messages and the `sanitizeCustomer` shape, with `organizations` as `{ id, name }` items.
+- A soft-deleted customer is invisible: list, read, update, soft delete, delete and the link routes answer as if it did not exist (the legacy `pre(/^find/)` hook), so `Customer has been deleted` (410) and `Customer already deleted` stay unreachable. Its email and phone can be reused.
+- Email (`Email already in use` / `Email already in use by another customer`, field errors) and phone (`Phone number already exists`, 400) are unique among customers that are not soft-deleted, checked by the service; there is still no unique index.
+- Update with `organizationId` replaces the customer's organizations.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| `organizations[].name` was always `Unknown Organization` (organizations have a `tradeName`, not a `name`) | The organization's trade name |
+| Update stored any schema field sent, including `isDeleted` | Only the validated fields |
+| Unknown organization ids were stored | `Organization not found`: a field error in the body, 404 on the link route |
+| An invalid parent `:organizationId` caused a cast error | `Invalid Organization ID Format` field error |
+| Permanent delete of a customer still used by orders or invoices left them dangling | 409 `STILL_REFERENCED` |
+
+Order of `organizations`: by organization id, which is creation order for ObjectIds (the legacy array kept insertion order, which the relational link table does not record).
+
+Shared fix found here: `keyword` search failed with a server error on entities whose text columns have camelCase names (`taxNumber`, and the employees' `jobTitle`, `nationalId`, `workLocation`), because the SQL used the property name. It now uses the column. Regression tests in the customers and employees suites.
+
+Verification: `test/customers.e2e-spec.ts` and the contract test (16 routes, the whole legacy `customer` module).

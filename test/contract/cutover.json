@@ -1,5 +1,5 @@
 {
-  "modules": ["identity"],
+  "modules": ["identity", "customer"],
   "features": [
     {
       "module": "organization",

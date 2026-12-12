@@ -10,6 +10,7 @@ import { LegacyValidationPipe } from './common/pipes/legacy-validation.pipe.js';
 import { type Env, envSchema } from './config/env.validation.js';
 import { ObserveModule } from './observe.js';
 import { DatabaseModule } from './shared/database/database.module.js';
+import { CustomerModule } from './modules/customer/customer.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { EmailModule } from './shared/email/email.module.js';
@@ -46,6 +47,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     FilesModule,
     IdentityModule,
     OrganizationModule,
+    CustomerModule,
   ],
   controllers: [AppController],
   providers: [
