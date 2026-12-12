@@ -7,6 +7,40 @@ It is an enterprise resource planning backend system covering inventory, sales, 
 
 ---
 
+# Development
+
+The API is a NestJS 12 application in TypeScript (strict, ESM) on PostgreSQL through TypeORM. It runs on Node.js 26.
+
+## Setup
+
+1. `npm ci`
+2. Copy `.env.example` to `.env` and fill it in. `src/config/env.validation.ts` checks the values at startup.
+3. Start PostgreSQL: `npm run db:up` (Docker Compose, port 5432), or point `DATABASE_URL` / `DB_*` at a database.
+4. `npm run build`, then `npm run migration:run`.
+5. `npm run start:dev` (watch mode), or `npm run start:prod` after a build. The app listens on `PORT`.
+
+`GET /health` reports liveness and `GET /ready` reports readiness (database ping), both outside the `/api/v1` prefix.
+
+## Scripts
+
+| Script                                         | Purpose                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run format:check`, `lint`, `typecheck`    | Prettier, oxlint (type-aware) and `tsc --noEmit`                                     |
+| `npm test`                                     | Unit tests (Vitest)                                                                  |
+| `npm run db:test:up`                           | Throwaway PostgreSQL for the e2e tests (port 5433, in memory)                        |
+| `npm run test:e2e`                             | End-to-end tests; each test file gets its own fresh database                         |
+| `npm run test:e2e:cov`                         | The same with coverage, failing below the thresholds in `vitest.config.e2e.ts`       |
+| `npm run migration:generate` / `migration:run` | TypeORM migrations in `src/database/migrations` (`synchronize` is off)               |
+| `npm run data:migrate`                         | One-off copy of the legacy MongoDB data into PostgreSQL (`docs/migration/schema.md`) |
+
+`.github/workflows/ci.yml` runs the checks, both test suites with coverage, and `npm audit --omit=dev` on every push to `main` and every pull request.
+
+## Migration records
+
+The backend was migrated from Express and MongoDB with its API contract kept. `docs/migration/` records the legacy inventory, the relational schema, the Express → NestJS decisions, and every behaviour change per module (`cutover-log.md`). `test/contract/` holds the legacy route list that the contract test checks.
+
+---
+
 # Common Features
 
 All list endpoints support the following features:
@@ -509,12 +543,10 @@ draft -> pending -> in_transit -> completed -> cancelled
 
 ## Trip Status
 
-| Status       | Description                  |
-| ------------ | ---------------------------- |
-| `pending`    | Trip planned but not started |
-| `inprogress` | Trip in progress             |
-| `completed`  | Trip completed               |
-| `cancelled`  | Trip cancelled               |
+| Status       | Description                    |
+| ------------ | ------------------------------ |
+| `inprogress` | Trip in progress (the default) |
+| `completed`  | Trip completed                 |
 
 ## Trip Endpoints
 
@@ -533,10 +565,10 @@ draft -> pending -> in_transit -> completed -> cancelled
 
 ## Trip Invoice Endpoints
 
-| Endpoint                         | Method | Description             |
-| -------------------------------- | ------ | ----------------------- |
-| `/api/v1/trip-invoices/{tripId}` | POST   | Create invoice for trip |
-| `/api/v1/trip-invoices`          | GET    | Get all trip invoices   |
+| Endpoint                              | Method | Description                                |
+| ------------------------------------- | ------ | ------------------------------------------ |
+| `/api/v1/trip-invoices/{saleOrderId}` | POST   | Invoice a sale order made on a trip (once) |
+| `/api/v1/trip-invoices`               | GET    | Get all trip invoices                      |
 
 ---
 
