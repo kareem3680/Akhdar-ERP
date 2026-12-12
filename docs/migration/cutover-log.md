@@ -320,3 +320,36 @@ Fixed (behaviour changes):
 | A post-save "verification" and "auto-fix" pass repaired references the non-atomic saves could leave unset | Not needed: the movements are written with the transfer in one transaction |
 
 Verification: `test/stock-transfers.e2e-spec.ts` (including the rollback, concurrency and journal cases) and the contract test (3 routes).
+
+## purchase: purchase orders
+
+Routes: `/api/v1/purchase-orders` (list, create), `/api/v1/purchase-orders/:id` (read, update, delete), `/status/draft`, `/status/approved`, `/status/delivered`, `/approve/:id`, `/ship/:id`, `/deliver/:id` and `/cancel/:id` (`src/modules/purchase/purchase-orders`). Reads need sign-in only; create, update and the status routes are for admin and employee roles; delete is for admins.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages, the legacy field errors (including `Supplier not found`, `Organization not found`, `Product not found` and `Inventory not found`) and the `sanitizePurchaseOrder` shape: after a write the supplier, organization, creator and products show ids only; reads add names and contacts, and the single read shows each line's inventory as an object.
+- Lines take the product's name and a total of quantity × wholesale price less the discount; `totalAmount` sums them. No line may exceed its inventory's remaining capacity. Orders are numbered `PO-<yyyymm>-<n>`, n counting the month's orders.
+- Status transitions: draft → approved or canceled; approved → shipped or canceled; shipped → delivered or canceled; nothing leaves delivered, canceled or invoiced. The status routes still require a `status` field in the body, which they ignore, as before.
+- Only drafts can be updated or deleted; delete is a soft delete (`isActive` false).
+- Non-admins act only on orders of an organization they belong to (403 with the legacy messages).
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| In December the invoice number counted orders up to `<year>-13-01`, an invalid date, and order creation failed | The month's range is computed correctly |
+| Concurrent creations could get the same invoice number and fail on the unique index | Retried with the next number |
+| A non-admin's list showed only the first of their organizations | All of their organizations, as the single read already allowed |
+| A non-admin could create an order for an organization they do not belong to (and then not see it) | 403 `Unauthorized to create a purchase order for this organization` |
+| Soft-deleted orders could still be read, updated and moved through statuses | 404, like an unknown order |
+| Update stored any body field (`organizationId`, `createdBy`, `invoiceNumber`, `totalAmount`, `isActive`, ...) | Only the validated fields: `supplierId`, `products`, `expectedDeliveryDate`, `status`, `notes` |
+| Update could set any status, skipping the transitions (a draft straight to `delivered`, with no stock received) | `status` follows the transitions (from a draft: approved or canceled) |
+| Updated lines were checked field by field and could be stored incomplete | `products` replaces the lines and each line is validated as on create |
+| Delivery always set the order to `delivered`, even when only part was received, so the rest could never be delivered (and the invoice billed the full order) | The order stays approved or shipped until every line is received, then becomes `delivered`; deliveries can be made in parts |
+| Delivered units joined the stock without taking up the inventory's capacity, and the stock status was not updated | They take up the capacity (400 with the legacy capacity message if it no longer has room) and the stock status follows the quantity |
+| A missing or malformed `deliveredQuantities` caused a server error; text values were concatenated to the quantities | 400 `Delivered quantities must be an array of numbers` |
+| Each line's stock was updated separately; a failure part-way left a partial delivery | One transaction, with the order, inventories and stocks locked |
+| The delivery's stock movement had its order reference dropped (an `orderId` field the schema did not have) | The movement references the order (`referenceType` `PurchaseOrder`) |
+| The status checks and the status write were separate; concurrent requests could both pass | The write is conditional on the status that was checked |
+
+Verification: `test/purchase-orders.e2e-spec.ts` and the contract test (12 routes).
