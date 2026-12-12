@@ -46,6 +46,13 @@ export const envSchema = z
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(250),
     THROTTLE_STRICT_LIMIT: z.coerce.number().int().positive().default(10),
     SCHEDULER_ENABLED: z.stringbool().default(true),
+    CLOUDINARY_CLOUD_NAME: optionalString,
+    CLOUDINARY_API_KEY: optionalString,
+    CLOUDINARY_API_SECRET: optionalString,
+    GOOGLE_CLIENT_ID: optionalString,
+    GOOGLE_CLIENT_SECRET: optionalString,
+    GOOGLE_REFRESH_TOKEN: optionalString,
+    GOOGLE_DRIVE_FOLDER_ID: optionalString,
     TRUST_PROXY: z.string().default('1'),
 
     LOG_LEVEL: z

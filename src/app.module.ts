@@ -13,6 +13,7 @@ import { DatabaseModule } from './shared/database/database.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { EmailModule } from './shared/email/email.module.js';
+import { FilesModule } from './shared/files/files.module.js';
 import { HealthModule } from './shared/health/health.module.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 
@@ -42,6 +43,7 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
       }),
     }),
     EmailModule,
+    FilesModule,
     IdentityModule,
     OrganizationModule,
   ],

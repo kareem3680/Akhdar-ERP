@@ -126,3 +126,33 @@ Fixed (behaviour changes):
 Open question: should an `employee` user only check in or out their own record? That needs a link between users and employees, which the legacy data does not have.
 
 Verification: `test/attendance.e2e-spec.ts` (with fixed clocks for the time rules), and the contract test (6 routes).
+
+## organization: employees
+
+Routes: `/api/v1/employees` (list, create), `/api/v1/employees/:employeeId` (read, update, delete), `/api/v1/employees/activate/:employeeId`, `/api/v1/employees/documents/:employeeId` (upload) and `/api/v1/employees/documents/:employeeId/:fileId` (delete) (`src/modules/organization/employees`), admin and CEO only. Avatars go to Cloudinary and documents to Google Drive as before (D21).
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages, the legacy field errors and the `sanitizeEmployee` shape. The list shows `department` (`_id`, name, code) and `manager` (`_id`, name, email, phone, employeeId); a single read adds the department description and the manager's job title, experience and age; writes show ids.
+- Role rules: an admin assigns admin, employee, manager, CEO or accountant; a CEO assigns employee, manager or accountant; only admins delete or activate admin, CEO and HR employees.
+- Update checks a new `role` but does not store it, as before.
+- The bonus defaults to 5/10/15/20 % of the salary by level of experience. Creating an employee opens the month's payroll (`pending`, dated the 30th of the month, total = salary); deleting deactivates the employee and cancels unpaid payrolls; activating restores them to `pending`.
+- Avatars: images up to 10 MB in the folder `ERP/users`; the old image is deleted after a replacement or a delete. Documents: up to two PDFs of 5 MB in `documents` (`documentsForDriver` is accepted and ignored, as before), shared as readable by anyone with the link.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| A birth date whose anniversary had not yet come this year failed create with `Assignment to constant variable.` | Age computed correctly |
+| `HR` and `supervisor` passed the validator and then failed at the database | `🛑 Invalid role` (400) |
+| Activate re-activated the employee before checking the actor may do so | Checked first |
+| The avatar was uploaded before validation, leaving orphan images on refused requests | Uploaded after validation; removed again if the insert fails |
+| `department` was not checked to exist | `Department not found` field error |
+| A salary change left unpaid payrolls at the old salary | Unpaid payrolls take the new salary and total |
+| Documents were appended by read-modify-write; concurrent uploads could lose one | Appended in one statement |
+| Emails were normalized by `normalizeEmail` (dots removed from Gmail addresses) | Trimmed and lowercased only |
+| Oversized files answered multer's message through the error middleware | Nest's 413 `File too large` |
+
+Open question: the creation payroll is dated the 30th, which does not exist in February (it rolls over to March, as before).
+
+Verification: `test/employees.e2e-spec.ts` (Cloudinary and Drive replaced by in-memory fakes), `src/shared/files/files.spec.ts`, and the contract test (8 routes). The real Cloudinary and Drive calls were not exercised: no credentials in this environment.

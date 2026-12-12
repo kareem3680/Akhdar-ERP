@@ -132,3 +132,10 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 - Not ported: the weekly log-file cleanup and the hourly "jobs are running" log line. The app no longer writes its own log files (stdout logs and Observe, section 1), so there is nothing to clean.
 - Safe on several instances without a lock (`@nestjs/locks` not added): records and payrolls are inserted with `ON CONFLICT DO NOTHING` on their unique keys, and a check-out (manual or automatic) closes a record with a conditional update in the same transaction as its payroll accrual, so a record is accrued once.
 - Attendance and payroll dates keep the legacy convention: local midnight of the server time zone, stored as a timestamp.
+
+### D21. File storage
+
+- Avatars stay on Cloudinary and employee documents on Google Drive, behind two injectable providers (`ImageStorage`, `DocumentStorage` in `src/shared/files`), so stored URLs and file ids from the legacy data keep working. `@nestjs/storage` was not used: it has no Cloudinary or Drive disk, and moving the files elsewhere would change deployment and the stored data.
+- Both call the providers' REST APIs with `fetch` (30 s timeouts; Drive calls retried on 429/500/503 like the legacy helper) instead of the `cloudinary` and `googleapis` SDKs. Drive signs in with the legacy OAuth refresh token; `GOOGLE_REDIRECT_URI` is no longer needed.
+- Uploads use `FileInterceptor` / `FileFieldsInterceptor` from `@nestjs/platform-express` (docs `/http/file-upload`), in memory, with the legacy size and type limits.
+- Missing credentials do not stop the app from starting; uploads then fail with the legacy 500 messages.

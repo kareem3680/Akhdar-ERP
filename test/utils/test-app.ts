@@ -5,12 +5,18 @@ import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import { DataSource } from 'typeorm';
+import { DocumentStorage } from '../../src/shared/files/document-storage.js';
+import { ImageStorage } from '../../src/shared/files/image-storage.js';
+import { InMemoryDocumentStorage, InMemoryImageStorage } from './files.js';
 
 export interface TestApp {
   app: NestExpressApplication;
   dataSource: DataSource;
   /** Every mail the app sent, instead of delivering it. */
   mailbox: InMemoryMailTransport;
+  /** Uploaded images and documents, instead of Cloudinary and Google Drive. */
+  images: InMemoryImageStorage;
+  documents: InMemoryDocumentStorage;
   close: () => Promise<void>;
 }
 
@@ -41,11 +47,17 @@ export async function createTestApp(): Promise<TestApp> {
   const { AppModule } = await import('../../src/app.module.js');
   const { configureApp } = await import('../../src/app.setup.js');
   const mailbox = new InMemoryMailTransport();
+  const images = new InMemoryImageStorage();
+  const documents = new InMemoryDocumentStorage();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
     .overrideProvider(MailTransport)
     .useValue(mailbox)
+    .overrideProvider(ImageStorage)
+    .useValue(images)
+    .overrideProvider(DocumentStorage)
+    .useValue(documents)
     // The production cost takes ~0.3 s and 128 MiB per hash.
     .overrideProvider(PasswordHasher)
     .useValue(new PasswordHasher({ logN: 10 }))
@@ -61,6 +73,8 @@ export async function createTestApp(): Promise<TestApp> {
     app,
     dataSource: app.get(DataSource),
     mailbox,
+    images,
+    documents,
     close: async () => {
       await app.close();
       const cleanup = adminClient();

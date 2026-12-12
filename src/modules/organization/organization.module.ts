@@ -15,6 +15,9 @@ import { DepartmentsController } from './departments/departments.controller.js';
 import { DepartmentsRepository } from './departments/departments.repository.js';
 import { DepartmentsService } from './departments/departments.service.js';
 import { Employee } from './employees/employee.entity.js';
+import { EmployeesController } from './employees/employees.controller.js';
+import { EmployeesRepository } from './employees/employees.repository.js';
+import { EmployeesService } from './employees/employees.service.js';
 import { Organization } from './organizations/organization.entity.js';
 import { OrganizationsController } from './organizations/organizations.controller.js';
 import { OrganizationsRepository } from './organizations/organizations.repository.js';
@@ -46,6 +49,7 @@ import { RepresentativesService } from './representatives/representatives.servic
     DepartmentsController,
     RepresentativesController,
     AttendanceController,
+    EmployeesController,
   ],
   providers: [
     OrganizationsRepository,
@@ -57,6 +61,8 @@ import { RepresentativesService } from './representatives/representatives.servic
     AttendanceRepository,
     AttendanceService,
     AttendanceScheduler,
+    EmployeesRepository,
+    EmployeesService,
   ],
 })
 export class OrganizationModule {}
