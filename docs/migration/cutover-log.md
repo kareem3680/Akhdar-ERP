@@ -377,3 +377,27 @@ Fixed (behaviour changes):
 | A CEO could stock in any organization's order | Non-admins only those of their organizations (403 `Unauthorized to deliver this purchase order`), as for deliveries |
 
 Verification: `test/stock-in.e2e-spec.ts` (including the journal entry and the rollback) and the contract test (1 route).
+
+## purchase: purchase invoices
+
+Routes: `POST /api/v1/purchase-invoices/:purchaseOrderId`, `GET /api/v1/purchase-invoices`, and `GET`, `PATCH`, `DELETE /api/v1/purchase-invoices/:invoiceId` (`src/modules/purchase/purchase-invoices`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages and validation messages. Responses are the raw invoice document, as before (D22): ids after create, update and in the list; the single read populates the order (`_id`, `status`), supplier (`_id`, name, email, phone), organization (`_id`, tradeName) and products (`_id`, name, code).
+- Only a delivered order can be invoiced. The invoice takes the order's number, supplier and organization; each line takes the order's quantities and wholesale price, the product's current code and retail price, a 14 % tax, and the invoice is due in 30 days, `pending` and `unpaid`.
+- A paid invoice cannot be deleted, nor its payment status changed to anything but paid.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Line totals were quantity × wholesale price + 14 %, ignoring the discount the order's lines carried, so the invoice billed more than the order's `totalAmount` | The line's net total from the order (after its discount) + 14 % |
+| Invoicing the same order twice failed on the unique invoice number with a server error | 409 `🛑 An invoice already exists for this purchase order` |
+| Update assigned any body field (`products`, `totalPayment`, `supplier`, `invoiceNumber`, ...) | Only the validated fields: `paymentStatus`, `status`, `dueDate`, `notes` |
+| Deleting an invoice that had payments left them pointing at nothing | 409 `STILL_REFERENCED` |
+| A CEO could create, read, update and delete the invoices of every organization | Non-admins only those of their organizations (403), as for purchase orders |
+
+Shared change: `pickFields` (the legacy `fields=` selection) now also keeps `_id`, which MongoDB always selected, so lists of raw documents keep their id.
+
+Verification: `test/purchase-invoices.e2e-spec.ts` and the contract test (5 routes).

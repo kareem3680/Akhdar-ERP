@@ -139,3 +139,8 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 - Both call the providers' REST APIs with `fetch` (30 s timeouts; Drive calls retried on 429/500/503 like the legacy helper) instead of the `cloudinary` and `googleapis` SDKs. Drive signs in with the legacy OAuth refresh token; `GOOGLE_REDIRECT_URI` is no longer needed.
 - Uploads use `FileInterceptor` / `FileFieldsInterceptor` from `@nestjs/platform-express` (docs `/http/file-upload`), in memory, with the legacy size and type limits.
 - Missing credentials do not stop the app from starting; uploads then fail with the legacy 500 messages.
+
+### D22. Responses legacy sent as raw documents
+
+- Some legacy handlers answered the Mongoose document itself instead of a `sanitize*` shape (purchase invoices and their payments, among others). Those responses keep the document's JSON: `_id`, every field under its legacy name (`supplier`, `organization`, `products[].product`, `invoice`, ...), embedded items with their own `_id`, and `createdAt` / `updatedAt`. References are ids unless the legacy read populated them, in which case they are the same selected fields.
+- `__v` is not sent: it was MongoDB's document version, which PostgreSQL rows do not have (lists already omitted it with `select('-__v')`).

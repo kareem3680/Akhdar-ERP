@@ -236,7 +236,10 @@ export async function findPage<T extends ObjectLiteral>(
   return { results: data.length, data, paginationResult };
 }
 
-/** Legacy `fields=a,b`: keeps only the listed keys (and `id`) of each mapped item. */
+/**
+ * Legacy `fields=a,b`: keeps only the listed keys of each mapped item, and its id (`id`,
+ * or `_id` in the responses that were raw documents, which MongoDB always selected).
+ */
 export function pickFields<T extends Record<string, unknown>>(
   items: T[],
   fields: unknown,
@@ -245,6 +248,7 @@ export function pickFields<T extends Record<string, unknown>>(
   if (!list) return items;
   const wanted = new Set([
     'id',
+    '_id',
     ...list
       .split(',')
       .map((field) => field.trim())

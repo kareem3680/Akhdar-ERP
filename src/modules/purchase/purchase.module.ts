@@ -10,6 +10,11 @@ import { OrganizationMembership } from '../organization/organizations/organizati
 import { Organization } from '../organization/organizations/organization.entity.js';
 import { UserOrganization } from '../organization/organizations/user-organization.entity.js';
 import { Product } from '../product/products/product.entity.js';
+import { PurchaseInvoiceItem } from './purchase-invoices/purchase-invoice-item.entity.js';
+import { PurchaseInvoice } from './purchase-invoices/purchase-invoice.entity.js';
+import { PurchaseInvoicesController } from './purchase-invoices/purchase-invoices.controller.js';
+import { PurchaseInvoicesRepository } from './purchase-invoices/purchase-invoices.repository.js';
+import { PurchaseInvoicesService } from './purchase-invoices/purchase-invoices.service.js';
 import { PurchaseOrderItem } from './purchase-orders/purchase-order-item.entity.js';
 import { PurchaseOrder } from './purchase-orders/purchase-order.entity.js';
 import { PurchaseOrdersController } from './purchase-orders/purchase-orders.controller.js';
@@ -24,6 +29,8 @@ import { StockInService } from './stock-in/stock-in.service.js';
     AccountingModule,
     TypeOrmModule.forFeature([
       PurchaseOrder,
+      PurchaseInvoice,
+      PurchaseInvoiceItem,
       PurchaseOrderItem,
       Supplier,
       Organization,
@@ -34,9 +41,15 @@ import { StockInService } from './stock-in/stock-in.service.js';
       StockTransaction,
     ]),
   ],
-  controllers: [PurchaseOrdersController, StockInController],
+  controllers: [
+    PurchaseInvoicesController,
+    PurchaseOrdersController,
+    StockInController,
+  ],
   providers: [
     OrganizationMembership,
+    PurchaseInvoicesRepository,
+    PurchaseInvoicesService,
     PurchaseOrdersRepository,
     PurchaseOrdersService,
     StockInService,
