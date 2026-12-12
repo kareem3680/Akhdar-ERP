@@ -232,3 +232,25 @@ Fixed (behaviour changes):
 | Deleting a supplier used by purchase orders left them dangling | 409 `STILL_REFERENCED` |
 
 Verification: `test/suppliers.e2e-spec.ts` and the contract test (8 routes).
+
+## inv: inventories
+
+Routes: `/api/v1/inventories` and `/api/v1/inventories/:inventoryId` (`src/modules/inventory/inventories`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes (delete answers 204), messages (`🛑 No document for this ID: …` on read and delete, `🛑 No inventory found with ID: …` on update) and the `sanitizeInventory` shape. The single read shows `organizationId` as `{ _id, tradeName }` and `managerId` as `{ _id, name, email }`; the list and writes show ids. `currentCapacity` equals `capacity`, as legacy computed it (the `usedCapacity` it subtracted never existed).
+- Defaults: avatar and description `''`, capacity 1000, status `active`, `isActive` true.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| An uploaded `avatar` image passed the image filter and was then dropped (memory storage has no `file.path`), leaving `avatar: ''` | Stored in Cloudinary, in the folder the legacy upload helper picked for `avatar` fields (`ERP/users`) |
+| Update validated four fields; the rest went through `Object.assign` and the schema | Every field validated (schema messages), and only those stored |
+| Unknown `organizationId` or `managerId` were stored | Field errors `Organization not found` / `Manager not found` |
+| Deleting an inventory holding stock left the stock pointing at nothing | 409 `STILL_REFERENCED`; order and invoice items keep their rows with no inventory (`SET NULL`) |
+
+Shared fix found here: list filters and sorts on explicit foreign key columns (`?organizationId=`, `?categoryId=`, `?employeeId=`, ...) were ignored, because the column belongs to a relation. Regression test in the products suite.
+
+Verification: `test/inventories.e2e-spec.ts` and the contract test (5 routes).

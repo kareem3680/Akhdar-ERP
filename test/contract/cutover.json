@@ -24,6 +24,10 @@
     {
       "module": "inv",
       "path": "/api/v1/suppliers"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/inventories"
     }
   ]
 }
