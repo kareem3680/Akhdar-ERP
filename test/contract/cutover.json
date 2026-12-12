@@ -12,6 +12,10 @@
     {
       "module": "organization",
       "path": "/api/v1/representatives"
+    },
+    {
+      "module": "organization",
+      "path": "/api/v1/attendances"
     }
   ]
 }

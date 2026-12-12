@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { LegacyValidationPipe } from './common/pipes/legacy-validation.pipe.js';
-import { envSchema } from './config/env.validation.js';
+import { type Env, envSchema } from './config/env.validation.js';
 import { ObserveModule } from './observe.js';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
@@ -34,6 +35,12 @@ import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
     AuthenticationModule.forRoot({}),
     AuthorizationModule.forRoot(),
     HealthModule,
+    ScheduleModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        cronJobs: config.get('SCHEDULER_ENABLED', { infer: true }),
+      }),
+    }),
     EmailModule,
     IdentityModule,
     OrganizationModule,

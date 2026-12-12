@@ -45,6 +45,7 @@ export const envSchema = z
       .default(15 * 60 * 1000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(250),
     THROTTLE_STRICT_LIMIT: z.coerce.number().int().positive().default(10),
+    SCHEDULER_ENABLED: z.stringbool().default(true),
     TRUST_PROXY: z.string().default('1'),
 
     LOG_LEVEL: z

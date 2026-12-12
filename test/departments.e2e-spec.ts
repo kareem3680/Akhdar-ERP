@@ -4,6 +4,7 @@ import { Department } from '../src/modules/organization/departments/department.e
 import { Employee } from '../src/modules/organization/employees/employee.entity.js';
 import { newObjectId } from '../src/shared/database/object-id.js';
 import { createTestApp, type TestApp } from './utils/test-app.js';
+import { createEmployee } from './utils/organization.js';
 import { createUser } from './utils/users.js';
 
 const letters = () =>
@@ -27,26 +28,8 @@ describe('Departments (e2e)', () => {
     return response.body.data as { id: string; name: string; code: string };
   };
 
-  const addEmployee = (departmentId: string, salary: number, active = true) => {
-    const employees = testApp.dataSource.getRepository(Employee);
-    const tag = randomBytes(6).toString('hex');
-    return employees.save(
-      employees.create({
-        name: `Employee ${tag}`,
-        jobTitle: 'Engineer',
-        nationalId: tag,
-        email: `${tag}@example.com`,
-        phone: '01012345678',
-        departmentId,
-        workLocation: 'Cairo',
-        levelOfExperience: 'mid',
-        employmentType: 'full_time',
-        salary,
-        employmentDate: new Date('2020-01-01'),
-        active,
-      }),
-    );
-  };
+  const addEmployee = (departmentId: string, salary: number, active = true) =>
+    createEmployee(testApp, departmentId, { salary, active });
 
   beforeAll(async () => {
     testApp = await createTestApp();

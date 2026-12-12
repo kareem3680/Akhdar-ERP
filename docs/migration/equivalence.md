@@ -124,3 +124,11 @@ Each entry: feature, documentation consulted, approach, compatibility notes, dev
 
 - `users.job_id` (from 100) and `employees.employee_id` (from 1000) come from PostgreSQL sequences (`@Generated('increment')`) instead of the legacy counter collection; the data migration moves each sequence past the highest migrated value.
 - The schema-drift test now builds every entity of `src/modules` and checks that `migration:generate` would produce nothing. Before this, it ran with no entities registered and proved nothing; the sequence defaults it then caught were fixed here.
+
+### D20. Scheduled jobs
+
+- `node-cron` jobs become `@Cron` methods (`@nestjs/schedule`, docs `/application/task-scheduling`) with the legacy expressions, run in the server time zone as before. `ScheduleModule.forRootAsync` turns them off when `SCHEDULER_ENABLED=false` (the e2e suite runs the jobs directly).
+- Ported with their modules: daily attendance records (Mon–Fri 09:00), auto check-out (Mon–Fri 20:00), monthly payrolls (1st, 00:00). The loan jobs come with accounting.
+- Not ported: the weekly log-file cleanup and the hourly "jobs are running" log line. The app no longer writes its own log files (stdout logs and Observe, section 1), so there is nothing to clean.
+- Safe on several instances without a lock (`@nestjs/locks` not added): records and payrolls are inserted with `ON CONFLICT DO NOTHING` on their unique keys, and a check-out (manual or automatic) closes a record with a conditional update in the same transaction as its payroll accrual, so a record is accrued once.
+- Attendance and payroll dates keep the legacy convention: local midnight of the server time zone, stored as a timestamp.

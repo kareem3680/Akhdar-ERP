@@ -101,3 +101,28 @@ Fixed (behaviour changes):
 | The statistics object carried `_id: null` from the aggregation | Not included |
 
 Verification: `test/representatives.e2e-spec.ts` and the contract test (6 routes).
+
+## organization: attendance
+
+Routes: `/api/v1/attendances` (list), `/today`, `/month`, `/day/:day`, `/check-in/:attendanceId` and `/check-out/:attendanceId` (`src/modules/organization/attendance`). Reads need sign-in only; check-in and check-out are for admin and employee roles. `PATCH` and `DELETE /api/v1/attendances/:id` had no handler in legacy and still answer the legacy 404 (`registered: false` in the route table). Scheduled jobs: D20.
+
+Kept from legacy:
+
+- Messages, status codes and the `sanitizeAttendance` shape: listed records show their employee's id, name and department id; check-in and check-out show the employee id.
+- Check-in only from 06:00; `late` after 11:59, `present` before. Check-out after at least 4 hours; hours beyond the shift (default 9:00–17:00) are overtime, missing hours a deduction, both priced at salary ÷ (22 × 8) into the month's payroll (opened if missing), whose total is salary + bonus + overtime − deduction.
+- `month` in `/month` is 0-based and defaults to the current month; `presentDays` counts `present` and `checked-out`, not `late`. The list filters `from`/`to` on both `date` and `createdAt`.
+- Any admin or employee may check any record in or out: users and employees are not linked, so there is no ownership to check (open question below).
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| `/today` and `/day/:day` returned at most 10 records (default page size, no pagination info) | Every record of that day |
+| Check-out updated the payroll, then saved the record, separately; concurrent check-outs (or the 20:00 job) could accrue the same day twice | One transaction, and a record is closed at most once |
+| The daily job could create duplicates when two instances ran it | `ON CONFLICT DO NOTHING` on (employee, date) |
+| An invalid `employee`, `from`, `to`, `month` or `year` query value caused a server error | 400 field error |
+| `/month` echoed `year` as a string when it came from the query | A number |
+
+Open question: should an `employee` user only check in or out their own record? That needs a link between users and employees, which the legacy data does not have.
+
+Verification: `test/attendance.e2e-spec.ts` (with fixed clocks for the time rules), and the contract test (6 routes).

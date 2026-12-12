@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountingModule } from '../accounting/accounting.module.js';
 import { CustomerOrganization } from '../customer/customers/customer-organization.entity.js';
 import { Customer } from '../customer/customers/customer.entity.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { User } from '../identity/users/user.entity.js';
+import { AttendanceController } from './attendance/attendance.controller.js';
+import { Attendance } from './attendance/attendance.entity.js';
+import { AttendanceRepository } from './attendance/attendance.repository.js';
+import { AttendanceScheduler } from './attendance/attendance.scheduler.js';
+import { AttendanceService } from './attendance/attendance.service.js';
 import { Department } from './departments/department.entity.js';
 import { DepartmentsController } from './departments/departments.controller.js';
 import { DepartmentsRepository } from './departments/departments.repository.js';
@@ -30,13 +36,16 @@ import { RepresentativesService } from './representatives/representatives.servic
       Department,
       Employee,
       Representative,
+      Attendance,
     ]),
     IdentityModule,
+    AccountingModule,
   ],
   controllers: [
     OrganizationsController,
     DepartmentsController,
     RepresentativesController,
+    AttendanceController,
   ],
   providers: [
     OrganizationsRepository,
@@ -45,6 +54,9 @@ import { RepresentativesService } from './representatives/representatives.servic
     DepartmentsService,
     RepresentativesRepository,
     RepresentativesService,
+    AttendanceRepository,
+    AttendanceService,
+    AttendanceScheduler,
   ],
 })
 export class OrganizationModule {}
