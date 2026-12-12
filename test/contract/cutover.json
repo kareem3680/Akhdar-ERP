@@ -44,6 +44,10 @@
     {
       "module": "inv",
       "path": "/api/v1/mobile-stocks"
+    },
+    {
+      "module": "inv",
+      "path": "/api/v1/stock-transfers"
     }
   ]
 }

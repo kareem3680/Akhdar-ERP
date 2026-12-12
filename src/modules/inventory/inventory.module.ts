@@ -15,6 +15,11 @@ import { MobileStocksController } from './mobile-stocks/mobile-stocks.controller
 import { MobileStocksRepository } from './mobile-stocks/mobile-stocks.repository.js';
 import { MobileStocksService } from './mobile-stocks/mobile-stocks.service.js';
 import { Product } from '../product/products/product.entity.js';
+import { StockTransferItem } from './stock-transfers/stock-transfer-item.entity.js';
+import { StockTransfer } from './stock-transfers/stock-transfer.entity.js';
+import { StockTransfersController } from './stock-transfers/stock-transfers.controller.js';
+import { StockTransfersRepository } from './stock-transfers/stock-transfers.repository.js';
+import { StockTransfersService } from './stock-transfers/stock-transfers.service.js';
 import { StockTransaction } from './stocks/stock-transaction.entity.js';
 import { Stock } from './stocks/stock.entity.js';
 import { StocksController } from './stocks/stocks.controller.js';
@@ -36,6 +41,8 @@ import { SuppliersService } from './suppliers/suppliers.service.js';
       Product,
       Stock,
       StockTransaction,
+      StockTransfer,
+      StockTransferItem,
       Trip,
       TripProduct,
       Supplier,
@@ -48,6 +55,7 @@ import { SuppliersService } from './suppliers/suppliers.service.js';
     InventoriesController,
     MobileStocksController,
     StocksController,
+    StockTransfersController,
     SuppliersController,
   ],
   providers: [
@@ -57,6 +65,8 @@ import { SuppliersService } from './suppliers/suppliers.service.js';
     MobileStocksService,
     StocksRepository,
     StocksService,
+    StockTransfersRepository,
+    StockTransfersService,
     SuppliersRepository,
     SuppliersService,
   ],

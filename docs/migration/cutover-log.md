@@ -298,3 +298,26 @@ Fixed (behaviour changes):
 | The unused data-repair helpers (`checkAndRepairMobileStockData`, `fixMobileStockProductReferences`, never routed) reassigned stock to arbitrary products | Not ported |
 
 Verification: `test/mobile-stocks.e2e-spec.ts` (including the journal entry) and the contract test (5 routes).
+
+## inv: stock transfers
+
+Routes: `POST /api/v1/stock-transfers`, `GET /api/v1/stock-transfers` and `GET /api/v1/stock-transfers/document/:transferId` (`src/modules/inventory/stock-transfers`), admin and CEO only.
+
+Kept from legacy:
+
+- Paths, roles, status codes, messages, validation messages and shapes. Create answers `{ transfer, verification }` with ids; the list and the document answer the populated locations, creator and products (the document adds the product prices). Transfers are recorded as `delivered`, referenced `TR-<time>-<count>`.
+- The checks and their order: one destination (naming both is refused like naming none), not the source, the destination then the source must exist, then for each product a source stock with enough units and, for an inventory destination, enough remaining capacity for all the products so far.
+- The stock moves: the source stock loses the units, the destination stock (created if missing, minimum 10, maximum 1000) gains them, both statuses follow their quantity, each gets a `transfer` movement referencing the transfer, and the source inventory's capacity rises while an inventory destination's falls. A mobile stock's capacity is not checked, as before.
+- A shipping cost writes the draft entry in the `expenses` journal (accounts `shipping` and `cash/bank`) when they exist, without undoing the transfer if it cannot.
+
+Fixed (behaviour changes):
+
+| Legacy | Now |
+| --- | --- |
+| Each product's stock was saved as soon as it passed its checks, so a later refused product left the earlier ones moved | One transaction: a refused transfer moves nothing |
+| Concurrent transfers, or the same product listed twice, could overdraw a stock (each line was checked against the stored quantity and the saves raced) | Locations and stocks are locked; lines are checked cumulatively |
+| `products[].name` and `code` were whatever the client sent, usually empty; `status`, `reference` and `approvedBy` could also be set from the body | Name and code are copied from the product; the other fields are not accepted |
+| The list filters `from`, `to`, `destinationType`, `startDate`, `endDate` and `reference` never worked (`from`/`to` were also read as dates and failed; the others were also matched as literal fields, which found nothing) | They filter as the service intended: source and destination inventory, destination kind, creation date range, reference fragment. An unreadable date answers 400 |
+| A post-save "verification" and "auto-fix" pass repaired references the non-atomic saves could leave unset | Not needed: the movements are written with the transfer in one transaction |
+
+Verification: `test/stock-transfers.e2e-spec.ts` (including the rollback, concurrency and journal cases) and the contract test (3 routes).
